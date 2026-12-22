@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">لانشر السيارة</string>
+    <string name="settings">الإعدادات</string>
+    <string name="done">تم</string>
+    <string name="language">اللغة</string>
+    <string name="language_system">لغة النظام</string>
+    <string name="english">English</string>
+    <string name="arabic">العربية</string>
+    <string name="clock_24h">ساعة ٢٤</string>
+    <string name="projection_title">شاشة الهاتف</string>
+    <string name="projection_open">افتح %1$s</string>
+    <string name="projection_none">مفيش تطبيق بروجيكشن</string>
+    <string name="projection_none_hint">دوس تختار واحد</string>
+    <string name="projection_pick">تطبيق البروجيكشن</string>
+    <string name="projection_pick_hint">التطبيق اللي بيشغّل CarPlay أو Android Auto على الشاشة دي</string>
+    <string name="projection_none_toast">مفيش تطبيق بروجيكشن متثبت على الشاشة</string>
+    <string name="media_title">الصوت</string>
+    <string name="play_pause">تشغيل أو إيقاف</string>
+    <string name="next_track">التالي</string>
+    <string name="prev_track">السابق</string>
+    <string name="vol_up">علّي الصوت</string>
+    <string name="vol_down">وطّي الصوت</string>
+    <string name="media_no_response">الشاشة دي مفيهاش تحكم بالكيبورد</string>
+    <string name="apps_title">التطبيقات</string>
+    <string name="no_apps">مفيش تطبيقات</string>
+    <string name="maps_title">الخرايط</string>
+    <string name="maps_open">افتح %1$s</string>
+    <string name="maps_none">مفيش تطبيق خرايط متثبت</string>
+    <string name="set_home">خليها الشاشة الرئيسية</string>
+    <string name="set_home_hint">أندرويد هيسألك تختار شاشة رئيسية</string>
+    <string name="version">الإصدار %1$s</string>
+    <string name="maps_v2">الخرايط أوفلاين في النسخة الجاية</string>
+</resources>
