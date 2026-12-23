@@ -101,6 +101,11 @@ public class LauncherActivity extends Activity implements SensorEventListener {
         super.onCreate(saved);
         theme = Theme.of(this);
         Ui.theme(theme);
+        // Testing hook: lets an explicit intent pin the UI language, so a screenshot run
+        // can capture Arabic without rebooting the device.
+        if (saved == null && getIntent() != null && getIntent().hasExtra("lang")) {
+            Prefs.setLanguage(this, getIntent().getStringExtra("lang"));
+        }
         res = Prefs.resources(this);
         appliedState = stateKey();
         pageWidth = getResources().getDisplayMetrics().widthPixels;
