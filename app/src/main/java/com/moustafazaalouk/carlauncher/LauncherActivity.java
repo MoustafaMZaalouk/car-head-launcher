@@ -106,6 +106,9 @@ public class LauncherActivity extends Activity implements SensorEventListener {
         if (saved == null && getIntent() != null && getIntent().hasExtra("lang")) {
             Prefs.setLanguage(this, getIntent().getStringExtra("lang"));
         }
+        if (saved == null && getIntent() != null && getIntent().hasExtra("layout")) {
+            Prefs.setLayoutStyle(this, getIntent().getIntExtra("layout", 0));
+        }
         res = Prefs.resources(this);
         appliedState = stateKey();
         pageWidth = getResources().getDisplayMetrics().widthPixels;
@@ -174,6 +177,7 @@ public class LauncherActivity extends Activity implements SensorEventListener {
 
     private View buildHeader() {
         LinearLayout header = Ui.row(this);
+        boolean slim = Prefs.layoutStyle(this) == 2;
 
         LinearLayout clockBox = Ui.column(this);
         int heightDp = getResources().getConfiguration().screenHeightDp;
@@ -187,6 +191,11 @@ public class LauncherActivity extends Activity implements SensorEventListener {
                 ViewGroup.LayoutParams.WRAP_CONTENT);
         dateLp.topMargin = Ui.dp(this, 0);
         clockBox.addView(dateView, dateLp);
+        if (slim) {
+            clockBox.setVisibility(View.INVISIBLE);
+            timeView = null;
+            dateView = null;
+        }
         header.addView(clockBox, Ui.weighted(ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
 
         if (Prefs.dashboard(this)) {
@@ -288,6 +297,13 @@ public class LauncherActivity extends Activity implements SensorEventListener {
     }
 
     private View buildHomePage() {
+        int style = Prefs.layoutStyle(this);
+        if (style == 1) return buildTilesPage();
+        if (style == 2) return buildFocusPage();
+        return buildCardsPage();
+    }
+
+    private View buildCardsPage() {
         android.widget.ScrollView scroll = new android.widget.ScrollView(this);
         scroll.setVerticalScrollBarEnabled(false);
         scroll.setLayoutDirection(Prefs.isRtl(this) ? View.LAYOUT_DIRECTION_RTL : View.LAYOUT_DIRECTION_LTR);
@@ -519,6 +535,12 @@ public class LauncherActivity extends Activity implements SensorEventListener {
         footer.addView(seekBox(R.string.volume, false), Ui.weighted(
                 ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
 
+        footer.addView(pill(R.string.music_title, new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                startActivity(new Intent(LauncherActivity.this, MusicActivity.class));
+            }
+        }));
         footer.addView(pill(R.string.wifi, new View.OnClickListener() {
             @Override
             public void onClick(View v) {
@@ -528,7 +550,7 @@ public class LauncherActivity extends Activity implements SensorEventListener {
         footer.addView(pill(R.string.bluetooth, new View.OnClickListener() {
             @Override
             public void onClick(View v) {
-                Nav.openBluetoothSettings(LauncherActivity.this);
+                startActivity(new Intent(LauncherActivity.this, BluetoothActivity.class));
             }
         }));
         if (Nav.cameraIntent(getPackageManager()) != null) {
@@ -624,6 +646,234 @@ public class LauncherActivity extends Activity implements SensorEventListener {
         int widthDp = getResources().getConfiguration().screenWidthDp;
         if (widthDp <= 0) widthDp = 800;
         return Math.max(4, Math.min(8, widthDp / 110));
+    }
+
+    // ------------------------------------------------------------- layout variants
+
+    private LinearLayout tile(int fill) {
+        LinearLayout t = Ui.column(this);
+        t.setBackground(Ui.card(this, fill, Tokens.R_CARD));
+        int p = Ui.dp(this, Tokens.S4);
+        t.setPadding(p, p, p, p);
+        t.setClickable(true);
+        t.setFocusable(true);
+        return t;
+    }
+
+    private LinearLayout.LayoutParams tileLp(int weight, int marginStart) {
+        LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(0, 0, weight);
+        lp.setMarginStart(Ui.dp(this, marginStart));
+        lp.bottomMargin = Ui.dp(this, Tokens.S3);
+        return lp;
+    }
+
+    private View iconTile(int icon, String label, String value, View.OnClickListener listener) {
+        LinearLayout t = tile(theme.surface);
+        ImageView image = new ImageView(this);
+        image.setImageResource(icon);
+        image.setColorFilter(theme.accent);
+        t.addView(image, Ui.lp(Ui.dp(this, 28), Ui.dp(this, 28)));
+        TextView title = Ui.text(this, label, Tokens.HEADING, theme.text, false);
+        LinearLayout.LayoutParams titleLp = new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+        titleLp.topMargin = Ui.dp(this, Tokens.S2);
+        t.addView(title, titleLp);
+        if (value != null) {
+            TextView sub = Ui.text(this, value, Tokens.CAPTION, theme.muted, false);
+            Ui.ellipsize(sub);
+            t.addView(sub);
+        }
+        t.setOnClickListener(listener);
+        return t;
+    }
+
+    private View buildTilesPage() {
+        LinearLayout page = Ui.column(this);
+        page.setPadding(Ui.dp(this, 2), 0, Ui.dp(this, 2), Ui.dp(this, 4));
+
+        LinearLayout row1 = Ui.row(this);
+        LinearLayout clockTile = tile(theme.surface);
+        clockTile.addView(Ui.label(this, res.getString(R.string.app_name), theme.accent));
+        int heightDp = getResources().getConfiguration().screenHeightDp;
+        if (heightDp <= 0) heightDp = 600;
+        timeView = Ui.text(this, "--:--",
+                Math.max(44f, Math.min(Tokens.DISPLAY, heightDp * 0.14f)), theme.text, true);
+        dateView = Ui.text(this, "", Tokens.CAPTION, theme.muted, false);
+        LinearLayout.LayoutParams timeLp = new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+        timeLp.topMargin = Ui.dp(this, Tokens.S1);
+        clockTile.addView(timeView, timeLp);
+        clockTile.addView(dateView);
+        row1.addView(clockTile, tileLp(2, 0));
+
+        LinearLayout dashTile = tile(theme.surfaceAlt);
+        dashTile.addView(Ui.label(this, res.getString(R.string.dashboard), theme.muted));
+        speedView = Ui.text(this, "-- km/h", Tokens.TITLE, theme.text, true);
+        headingView = Ui.text(this, "--", Tokens.HEADING, theme.muted, false);
+        LinearLayout.LayoutParams speedLp = new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+        speedLp.topMargin = Ui.dp(this, Tokens.S2);
+        dashTile.addView(speedView, speedLp);
+        dashTile.addView(headingView);
+        row1.addView(dashTile, tileLp(1, Tokens.S3));
+        page.addView(row1, Ui.fillWeighted(1f));
+
+        LinearLayout row2 = Ui.row(this);
+        PackageManager pm = getPackageManager();
+        String projectionPkg = Projection.resolvePackage(this, pm, apps);
+        row2.addView(iconTile(R.drawable.ic_nav,
+                res.getString(R.string.projection_title),
+                projectionPkg == null ? res.getString(R.string.projection_none)
+                        : AppEntry.labelOf(pm, projectionPkg),
+                new View.OnClickListener() {
+                    @Override
+                    public void onClick(View v) {
+                        openProjection();
+                    }
+                }), tileLp(1, 0));
+        String navPkg = Nav.resolveNavigation(pm);
+        row2.addView(iconTile(R.drawable.ic_map,
+                res.getString(R.string.nav_title),
+                navPkg == null ? res.getString(R.string.nav_none) : Nav.navigationLabel(pm, navPkg),
+                new View.OnClickListener() {
+                    @Override
+                    public void onClick(View v) {
+                        openNavigation();
+                    }
+                }), tileLp(1, Tokens.S3));
+        row2.addView(iconTile(R.drawable.ic_play, res.getString(R.string.music_title),
+                res.getString(R.string.music_open), new View.OnClickListener() {
+                    @Override
+                    public void onClick(View v) {
+                        startActivity(new Intent(LauncherActivity.this, MusicActivity.class));
+                    }
+                }), tileLp(1, Tokens.S3));
+        page.addView(row2, Ui.fillWeighted(1f));
+
+        LinearLayout row3 = Ui.row(this);
+        row3.addView(iconTile(R.drawable.ic_map, res.getString(R.string.map_title), null,
+                new View.OnClickListener() {
+                    @Override
+                    public void onClick(View v) {
+                        startActivity(new Intent(LauncherActivity.this, MapActivity.class));
+                    }
+                }), tileLp(1, 0));
+        row3.addView(iconTile(R.drawable.ic_bluetooth, res.getString(R.string.bluetooth),
+                Bt.enabled() ? res.getString(R.string.bt_on) : res.getString(R.string.bt_off),
+                new View.OnClickListener() {
+                    @Override
+                    public void onClick(View v) {
+                        startActivity(new Intent(LauncherActivity.this, BluetoothActivity.class));
+                    }
+                }), tileLp(1, Tokens.S3));
+        row3.addView(iconTile(R.drawable.ic_grid, res.getString(R.string.apps_title), null,
+                new View.OnClickListener() {
+                    @Override
+                    public void onClick(View v) {
+                        snapTo(1);
+                    }
+                }), tileLp(1, Tokens.S3));
+        page.addView(row3, Ui.fillWeighted(1f));
+        return page;
+    }
+
+    private View buildFocusPage() {
+        LinearLayout page = Ui.column(this);
+        page.setGravity(Gravity.CENTER_HORIZONTAL);
+        page.setPadding(Ui.dp(this, 2), 0, Ui.dp(this, 2), Ui.dp(this, 8));
+
+        View top = new View(this);
+        page.addView(top, Ui.fillWeighted(0.8f));
+
+        int heightDp = getResources().getConfiguration().screenHeightDp;
+        if (heightDp <= 0) heightDp = 600;
+        timeView = Ui.text(this, "--:--",
+                Math.max(64f, Math.min(Tokens.DISPLAY * 1.6f, heightDp * 0.28f)), theme.text, true);
+        timeView.setGravity(Gravity.CENTER_HORIZONTAL);
+        page.addView(timeView);
+        dateView = Ui.text(this, "", Tokens.HEADING, theme.muted, false);
+        dateView.setGravity(Gravity.CENTER_HORIZONTAL);
+        LinearLayout.LayoutParams dateLp = new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+        dateLp.topMargin = Ui.dp(this, Tokens.S1);
+        page.addView(dateView, dateLp);
+
+        LinearLayout statusLine = Ui.row(this);
+        statusLine.setGravity(Gravity.CENTER_HORIZONTAL);
+        speedView = Ui.text(this, "-- km/h", Tokens.BODY, theme.muted, false);
+        headingView = Ui.text(this, "--", Tokens.BODY, theme.muted, false);
+        statusLine.addView(speedView);
+        LinearLayout.LayoutParams gap = Ui.lp(ViewGroup.LayoutParams.WRAP_CONTENT,
+                ViewGroup.LayoutParams.WRAP_CONTENT);
+        gap.setMarginStart(Ui.dp(this, Tokens.S4));
+        statusLine.addView(headingView, gap);
+        LinearLayout.LayoutParams statusLp = new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+        statusLp.topMargin = Ui.dp(this, Tokens.S2);
+        page.addView(statusLine, statusLp);
+
+        View middle = new View(this);
+        page.addView(middle, Ui.fillWeighted(1f));
+
+        LinearLayout dock = Ui.row(this);
+        dock.setGravity(Gravity.CENTER);
+        int size = Ui.dp(this, 72);
+        dock.addView(dockButton(R.drawable.ic_nav, R.string.projection_title,
+                new View.OnClickListener() {
+                    @Override
+                    public void onClick(View v) {
+                        openProjection();
+                    }
+                }, size));
+        dock.addView(dockButton(R.drawable.ic_map, R.string.nav_title,
+                new View.OnClickListener() {
+                    @Override
+                    public void onClick(View v) {
+                        openNavigation();
+                    }
+                }, size));
+        dock.addView(dockButton(R.drawable.ic_play, R.string.music_title,
+                new View.OnClickListener() {
+                    @Override
+                    public void onClick(View v) {
+                        startActivity(new Intent(LauncherActivity.this, MusicActivity.class));
+                    }
+                }, size));
+        dock.addView(dockButton(R.drawable.ic_bluetooth, R.string.bluetooth,
+                new View.OnClickListener() {
+                    @Override
+                    public void onClick(View v) {
+                        startActivity(new Intent(LauncherActivity.this, BluetoothActivity.class));
+                    }
+                }, size));
+        dock.addView(dockButton(R.drawable.ic_grid, R.string.apps_title,
+                new View.OnClickListener() {
+                    @Override
+                    public void onClick(View v) {
+                        snapTo(1);
+                    }
+                }, size));
+        page.addView(dock);
+        return page;
+    }
+
+    private View dockButton(int icon, int labelRes, View.OnClickListener listener, int size) {
+        LinearLayout box = Ui.column(this);
+        box.setGravity(Gravity.CENTER_HORIZONTAL);
+        ImageButton button = Ui.key(this, icon, res.getString(labelRes), theme.text, listener);
+        box.addView(button, Ui.lp(size, size));
+        TextView label = Ui.text(this, res.getString(labelRes), Tokens.LABEL, theme.muted, false);
+        label.setGravity(Gravity.CENTER_HORIZONTAL);
+        LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(
+                Ui.dp(this, 100), ViewGroup.LayoutParams.WRAP_CONTENT);
+        lp.setMarginStart(Ui.dp(this, Tokens.S3));
+        lp.setMarginEnd(Ui.dp(this, Tokens.S3));
+        box.setLayoutParams(lp);
+        LinearLayout.LayoutParams labelLp = new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+        labelLp.topMargin = Ui.dp(this, Tokens.S1);
+        box.addView(label, labelLp);
+        return box;
     }
 
     // ------------------------------------------------------------- data
