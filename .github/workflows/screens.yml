@@ -8,7 +8,7 @@ on:
   push:
     paths:
       - '.github/workflows/screens.yml'
-# Bumping this file re-renders the screens: 8
+# Bumping this file re-renders the screens: 9
 
 permissions:
   contents: write
@@ -49,73 +49,61 @@ jobs:
           disable-animations: true
           emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim
           script: |
-            set -x
+            set +e
+            echo "== install"
             adb install -r app/build/outputs/apk/debug/app-debug.apk
             adb shell pm grant com.moustafazaalouk.carlauncher android.permission.ACCESS_FINE_LOCATION || true
-            adb shell wm size 1024x600
-            adb shell wm density 160
-            adb shell settings put system accelerometer_rotation 0
-            adb shell settings put system user_rotation 1
+            adb shell pm grant com.moustafazaalouk.carlauncher android.permission.READ_MEDIA_AUDIO || true
+            adb shell pm grant com.moustafazaalouk.carlauncher android.permission.READ_EXTERNAL_STORAGE || true
+            adb shell wm size 1024x600 || true
+            adb shell wm density 160 || true
+            adb shell settings put system accelerometer_rotation 0 || true
+            adb shell settings put system user_rotation 1 || true
             mkdir -p docs/screens
             sleep 4
-            adb shell am start -n com.moustafazaalouk.carlauncher/.LauncherActivity
-            sleep 8
-            adb exec-out screencap -p > docs/screens/01-home-en.png
-            adb shell input swipe 880 320 140 320 250
-            sleep 4
-            adb exec-out screencap -p > docs/screens/02-apps-en.png
-            # the app is the home screen here, so drive it by tapping its own buttons
-            adb shell input tap 978 65
-            sleep 6
-            adb exec-out screencap -p > docs/screens/03-settings-en.png
-            adb shell input keyevent 4
-            sleep 3
-            adb shell input tap 920 65
-            sleep 18
-            adb exec-out screencap -p > docs/screens/04-map-en.png
-            adb shell input keyevent 4
-            sleep 2
-            # a real audio file, so the player screen has a track to show
-            ffmpeg -y -f lavfi -i "sine=frequency=440:duration=45" -q:a 9 /tmp/demo.mp3 >/dev/null 2>&1 || true
+            echo "== audio file"
+            ffmpeg -y -f lavfi -i "sine=frequency=440:duration=45" -q:a 9 /tmp/demo.mp3 || true
             adb push /tmp/demo.mp3 /sdcard/Music/demo.mp3 || true
-            adb shell am broadcast -a android.intent.action.MEDIA_SCANNER_SCAN_FILE -d file:///sdcard/Music/demo.mp3 >/dev/null 2>&1 || true
+            adb shell am broadcast -a android.intent.action.MEDIA_SCANNER_SCAN_FILE -d file:///sdcard/Music/demo.mp3 || true
             sleep 3
-            adb shell am start -n com.moustafazaalouk.carlauncher/.MusicActivity
+            echo "== music"
+            adb shell am start -n com.moustafazaalouk.carlauncher/.MusicActivity || true
+            sleep 8
+            adb exec-out screencap -p > docs/screens/05-music-en.png || true
+            echo "== bluetooth"
+            adb shell am start -n com.moustafazaalouk.carlauncher/.BluetoothActivity || true
             sleep 6
-            adb exec-out screencap -p > docs/screens/05-music-en.png
-            adb shell am start -n com.moustafazaalouk.carlauncher/.BluetoothActivity
-            sleep 5
-            adb exec-out screencap -p > docs/screens/06-bluetooth-en.png
-            # the two other home layouts
-            adb shell am force-stop com.moustafazaalouk.carlauncher
-            adb shell am start -n com.moustafazaalouk.carlauncher/.LauncherActivity --ei layout 1
-            sleep 9
-            adb exec-out screencap -p > docs/screens/07-home-tiles-en.png
-            adb shell am force-stop com.moustafazaalouk.carlauncher
-            adb shell am start -n com.moustafazaalouk.carlauncher/.LauncherActivity --ei layout 2
-            sleep 9
-            adb exec-out screencap -p > docs/screens/08-home-focus-en.png
-            # Arabic, back on the cards layout
-            adb shell am force-stop com.moustafazaalouk.carlauncher
-            adb shell am start -n com.moustafazaalouk.carlauncher/.LauncherActivity --es lang ar --ei layout 0
+            adb exec-out screencap -p > docs/screens/06-bluetooth-en.png || true
+            echo "== cards"
+            adb shell am force-stop com.moustafazaalouk.carlauncher || true
+            adb shell am start -n com.moustafazaalouk.carlauncher/.LauncherActivity --ei layout 0 || true
             sleep 10
-            adb exec-out screencap -p > docs/screens/09-home-ar.png
-            adb shell input tap 44 65
-            sleep 6
-            adb exec-out screencap -p > docs/screens/06-settings-ar.png
+            adb exec-out screencap -p > docs/screens/01-home-en.png || true
+            echo "== tiles"
+            adb shell am force-stop com.moustafazaalouk.carlauncher || true
+            adb shell am start -n com.moustafazaalouk.carlauncher/.LauncherActivity --ei layout 1 || true
+            sleep 10
+            adb exec-out screencap -p > docs/screens/07-home-tiles-en.png || true
+            echo "== focus"
+            adb shell am force-stop com.moustafazaalouk.carlauncher || true
+            adb shell am start -n com.moustafazaalouk.carlauncher/.LauncherActivity --ei layout 2 || true
+            sleep 10
+            adb exec-out screencap -p > docs/screens/08-home-focus-en.png || true
+            echo "== done"
             ls -l docs/screens
 
       - name: Commit screenshots
         if: always()
         run: |
           ls -l docs/screens || true
-          : > docs/screens/screens.b64
+          rm -f docs/screens/screens.b64.new
           for f in docs/screens/*.png; do
             [ -e "$f" ] || continue
-            basename "$f" >> docs/screens/screens.b64
-            base64 -w0 "$f" >> docs/screens/screens.b64
-            printf '\n---\n' >> docs/screens/screens.b64
+            basename "$f" >> docs/screens/screens.b64.new
+            base64 -w0 "$f" >> docs/screens/screens.b64.new
+            printf '\n---\n' >> docs/screens/screens.b64.new
           done
+          if [ -s docs/screens/screens.b64.new ]; then mv docs/screens/screens.b64.new docs/screens/screens.b64; else rm -f docs/screens/screens.b64.new; fi
           wc -c docs/screens/screens.b64
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
