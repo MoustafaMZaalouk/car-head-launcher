@@ -16,6 +16,10 @@ public final class Prefs {
     private static final String KEY_LANG = "lang";
     private static final String KEY_CLOCK24 = "clock24";
     private static final String KEY_PROJECTION = "projection_pkg";
+    private static final String KEY_DARK = "dark_theme";
+    private static final String KEY_ACCENT = "accent";
+    private static final String KEY_FAVOURITES = "favourites";
+    private static final String KEY_DASHBOARD = "dashboard";
 
     private Prefs() {
     }
@@ -48,6 +52,47 @@ public final class Prefs {
 
     public static void setProjectionPackage(Context c, String pkg) {
         sp(c).edit().putString(KEY_PROJECTION, pkg).apply();
+    }
+
+    public static boolean darkTheme(Context c) {
+        return sp(c).getBoolean(KEY_DARK, true);
+    }
+
+    public static void setDarkTheme(Context c, boolean value) {
+        sp(c).edit().putBoolean(KEY_DARK, value).apply();
+    }
+
+    /** 0 teal, 1 amber, 2 blue, 3 red. */
+    public static int accent(Context c) {
+        return sp(c).getInt(KEY_ACCENT, 0);
+    }
+
+    public static void setAccent(Context c, int value) {
+        sp(c).edit().putInt(KEY_ACCENT, value).apply();
+    }
+
+    public static java.util.Set<String> favourites(Context c) {
+        java.util.Set<String> stored = sp(c).getStringSet(KEY_FAVOURITES, null);
+        if (stored == null) return new java.util.HashSet<>();
+        return new java.util.HashSet<>(stored);
+    }
+
+    public static void setFavourite(Context c, String pkg, boolean favourite) {
+        java.util.Set<String> current = favourites(c);
+        if (favourite) current.add(pkg); else current.remove(pkg);
+        sp(c).edit().putStringSet(KEY_FAVOURITES, current).apply();
+    }
+
+    public static boolean isFavourite(Context c, String pkg) {
+        return favourites(c).contains(pkg);
+    }
+
+    public static boolean dashboard(Context c) {
+        return sp(c).getBoolean(KEY_DASHBOARD, true);
+    }
+
+    public static void setDashboard(Context c, boolean value) {
+        sp(c).edit().putBoolean(KEY_DASHBOARD, value).apply();
     }
 
     public static Locale locale(Context c) {
