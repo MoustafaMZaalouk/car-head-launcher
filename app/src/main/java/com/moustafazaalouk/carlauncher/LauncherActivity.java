@@ -177,7 +177,7 @@ public class LauncherActivity extends Activity implements SensorEventListener {
 
     private View buildHeader() {
         LinearLayout header = Ui.row(this);
-        boolean slim = Prefs.layoutStyle(this) == 2;
+        boolean slim = Prefs.layoutStyle(this) != 0;
 
         LinearLayout clockBox = Ui.column(this);
         int heightDp = getResources().getConfiguration().screenHeightDp;
@@ -198,7 +198,7 @@ public class LauncherActivity extends Activity implements SensorEventListener {
         }
         header.addView(clockBox, Ui.weighted(ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
 
-        if (Prefs.dashboard(this)) {
+        if (Prefs.dashboard(this) && !slim) {
             LinearLayout dashboard = Ui.row(this);
             speedView = chip("0 km/h", 15f);
             headingView = chip("--", 15f);
