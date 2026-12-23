@@ -5,6 +5,10 @@ name: Design screenshots
 
 on:
   workflow_dispatch:
+  push:
+    paths:
+      - '.github/workflows/screens.yml'
+# Bumping this file re-renders the screens: 1
 
 permissions:
   contents: write
