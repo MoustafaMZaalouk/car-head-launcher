@@ -1,92 +1,105 @@
 # Car Launcher
 
-A small home-screen replacement for Chinese Android head units. It was written for a
-unit with 1–2 GB of RAM on an older Android build, and Arabic and English are both
-first-class languages.
+A home-screen replacement for Chinese Android head units, built for a unit with 1–2 GB of
+RAM on an older Android build. Arabic and English are both first-class.
 
-* APK size: about 34 KB
-* minSdk 21 (Android 5.0), targetSdk 34
-* No libraries beyond the Android framework. No services, no receivers, no background
-  work except a clock tick while the screen is in front.
-* Licence: MIT (see below)
+* minSdk 21 (Android 5.0), targetSdk 34, version 0.2.0
+* One dependency: osmdroid (Apache-2.0) for the map view. Everything else is the Android
+  framework: no services of its own, no receivers, no analytics.
+* Licence: MIT for this code, Apache-2.0 for osmdroid (see Licence below)
 
 ## What works
 
-* **Replaces the home screen.** The app answers the `HOME` intent, so pressing HOME
-  opens it instead of the stock launcher.
-* **Big clock and date** in the device locale, with a 12/24-hour switch.
-* **One-tap projection button.** It finds the app on the unit that runs CarPlay or
-  Android Auto and opens it. Detection is by package name first
-  (`com.zjinnova.zlink`, `com.carletter.car`, `cn.manstep.phonemirrorBox`,
-  `net.easyconn.carman`, `com.suding.speedplay`, Android Auto, Open Headunit,
-  Headunit Reloaded), then by matching the app name. You can also pick any installed
-  app by hand in Settings, which covers a unit whose projection app has an odd name.
-* **Media keys.** Previous, play/pause, next and volume up/down are sent to whatever
-  app currently holds the media session.
-* **App grid.** Every installed app with a launcher icon, sorted with the device
-  locale's collator, icons loaded once so scrolling does not hit the disk.
-* **Arabic and English.** Arabic lives in `values-ar`; the layout uses start/end
-  gravity and flips to RTL. The in-app language switch (System / العربية / English)
-  only changes this launcher, not the rest of the unit.
-* **Settings**: language, 12/24-hour clock, projection app, set as default home.
+**Home screen**
+* Answers the `HOME` intent, so HOME opens it instead of the stock launcher.
+* Big clock and date in the device locale, 12/24-hour switch.
+* Two pages you swipe between: a dashboard page and the full app grid. Page dots at the
+  bottom also switch pages.
+* Speed from GPS and heading from the compass in the header, both optional.
+* Dark and light themes, four accent colours, all sized for glancing at while driving.
+
+**Projection and navigation**
+* One tap opens the app on the unit that runs CarPlay or Android Auto. It looks for
+  `com.zjinnova.zlink`, `com.carletter.car`, `cn.manstep.phonemirrorBox`,
+  `net.easyconn.carman`, `com.suding.speedplay`, Android Auto, Open Headunit and Headunit
+  Reloaded, then falls back to matching the app name, and you can pin any app by hand.
+* One tap opens the navigation app that is installed — Google Maps first, then Waze, then
+  Yandex Maps — with a `geo:` intent carrying your current position when there is a fix.
+  No Maps SDK, no API key, nothing to bill.
+* The map screen uses OpenStreetMap tiles through osmdroid: pan, zoom, my-location, a night
+  tint, and **Download this area**, which caches a chosen radius (about 5, 15 or 30 km,
+  zoom 11–16) so that area keeps working without a connection.
+
+**Media**
+* Previous, play/pause and next are sent as media keys to whatever app is playing.
+* With notification access granted, the card shows the track title, artist and album art.
+  Without it, the card says so and offers the settings link; nothing else breaks.
+
+**Controls**
+* Brightness and volume sliders. Brightness changes the system setting when the app has
+  `WRITE_SETTINGS`; otherwise it only dims the launcher window, which is the honest limit.
+* One-tap shortcuts to Wi-Fi and Bluetooth settings, and to the camera app when the unit
+  resolves a camera intent (some head units do not).
+
+**Apps**
+* Every installed app with a launcher icon, sorted by the device locale's collator, icons
+  loaded once.
+* Long-press an app to pin it. Pinned apps come first in the grid and appear in a strip on
+  the dashboard page.
 
 ## What does not work
 
-* **Offline maps: not in v1.** There is no map screen and no tile data in this app.
-  A legally usable offline tile pack for Egypt cannot be produced here, and shipping a
-  placeholder map would be worse than shipping none. See v2 below.
-* **No now-playing title or artwork.** Media keys control playback, but the launcher
-  does not read the current track; that needs notification-listener access.
-* **No widgets, no swipe pages, no OBD/TPMS, no brightness control, no custom
-  shortcuts.**
+* **No Google Maps SDK.** It needs a billing-enabled API key, so navigation is a `geo:`
+  intent into the installed app instead. The map screen is OpenStreetMap, not Google.
+* **No offline map data in the APK.** Nothing ships; the download action fills a cache on
+  the device. The OpenStreetMap tile servers are run by volunteers on a usage policy meant
+  for ordinary browsing, not bulk copying, so the downloader is deliberately small-radius
+  and should not be hammered. For serious offline coverage, point osmdroid at a commercial
+  tile provider or a self-hosted server.
+* **No reversing-camera feed.** A reversing camera on these units is wired to the unit's own
+  hardware and appears when reverse gear is engaged; a launcher cannot capture it. The
+  Camera button opens the camera app if one exists.
+* **Brightness may be window-only** until the app is granted `WRITE_SETTINGS`.
+* **No widgets, no swipe-up app drawer, no OBD/TPMS, no custom shortcut rows.**
 * **Not tested on a physical head unit.** The code compiles against API 34 and the APK
-  builds, installs and is signed with a debug key, but the layout has not been seen on
-  real hardware. Treat v0.1.0 as a first install you may need to tweak.
-* The launcher does not provide CarPlay or Android Auto itself. It only opens the app
-  on the unit that does. If the unit has no such app, the button tells you so and opens
-  the picker.
+  builds and installs, but the layout has not been seen on real hardware. Sizes scale from
+  the screen's dp, so anything that looks off is a small tweak, not a rewrite.
 
 ## Install on a Chinese head unit
 
 1. Build or download the debug APK (see below).
-2. Copy it to a USB stick, open it with the unit's file manager, and allow installs
-   from unknown sources when asked.
-3. Press HOME. Android asks which home app to use: pick **Car Launcher** and
-   **Always**.
-   * If the unit never asks, open Car Launcher from the app list, then
-     Settings → **Set as default home**.
-   * Some units keep a separate "default launcher" entry in factory settings
-     (password is often 8888 or 1234); set it there too.
+2. Copy it to a USB stick, open it with the unit's file manager, allow installs from
+   unknown sources.
+3. Press HOME. Android asks which home app to use: pick **Car Launcher** and **Always**.
+   * If it never asks, open Car Launcher from the app list, then Settings →
+     **Set as default home**.
+   * Some units keep a separate "default launcher" entry in factory settings (password is
+     often 8888 or 1234); set it there too.
 4. Optional: `adb install -r app-debug.apk`
+
+Permissions the app may ask for, and why: location for the speed readout, the map's
+my-location and the navigation intent; notification access, optional, for the track name;
+`WRITE_SETTINGS`, optional, for system brightness.
 
 ## Build
 
-There is no Gradle wrapper in this repo on purpose. GitHub Actions installs Gradle
-itself, and every push to `main` builds the debug APK:
-
-```yaml
-JDK 17, Gradle 8.7, Android Gradle Plugin 8.5.2, compileSdk 34
-```
-
-The APK appears on the run's page under **Artifacts** as `car-launcher-debug-apk`.
-Locally, with Gradle 8.7 and an Android SDK installed:
-
-```
-gradle assembleDebug
-```
+There is no Gradle wrapper in this repo on purpose. GitHub Actions installs Gradle itself,
+and every push to `main` builds the debug APK (JDK 17, Gradle 8.7, AGP 8.5.2, compileSdk
+34). The APK appears on the run's page under **Artifacts** as `car-launcher-debug-apk`.
+Locally, with Gradle 8.7 and an Android SDK installed: `gradle assembleDebug`.
 
 ## Licence
 
-MIT. No third-party code is included: the launcher is written from scratch against the
-Android framework, so there is no GPL or LGPL code in the repo. Other open-source head
-unit launchers were read for reference (LiteDash is GPL-3.0, openlauncher claims MIT but
-ships no licence file); nothing was copied from them, which is why this repo can stay
-MIT. The package names of the projection apps are facts about those apps, not code.
+MIT for this code (see `LICENSE`). osmdroid is Apache-2.0 and is the only third-party
+library in the APK; its notice is kept in the dependency, not copied into this repo.
 
-## v2
+Other open-source head-unit launchers were read for reference — LiteDash (GPL-3.0) and
+openlauncher (claims MIT, ships no licence file). No code was copied from either, which is
+why this repo can stay MIT. The package names of the projection and navigation apps are
+facts about those apps, not code.
 
-* **Offline maps.** The plan is osmdroid (Apache-2.0) reading a user-supplied
-  MBTiles/SQLite pack, or Mapsforge (LGPL-3.0) with a `.map` file. Both need map data
-  whose licence allows redistribution, which is the real blocker, not the code.
-* **Now playing** via `MediaSessionManager` plus notification access.
-* Configurable grid, custom shortcuts, screen brightness, day/night colours.
+## Next
+
+* Offline tile packs from a provider that allows redistribution, instead of a cache.
+* A reversing-camera intent for units that expose one.
+* Configurable grid and custom shortcut rows.
