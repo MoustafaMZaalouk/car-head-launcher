@@ -33,8 +33,12 @@ public final class Tokens {
     /** The single elevation model: a flat surface with a hairline edge, no shadows. */
     public static final float HAIRLINE_DP = 1f;
 
-    /** Minimum touch target for a car screen. */
-    public static final int TOUCH = 56;
+    /** Component sizes, in dp. */
+    public static final int TOUCH = 56;   // minimum touch target on a car screen
+    public static final int KEY = 52;     // icon button
+    public static final int ICON = 44;    // app icon inside a card
+    public static final int ART = 64;     // album art
+    public static final int CARD_H = 96;  // projection / navigation card height
 
     private Tokens() {
     }
