@@ -54,6 +54,7 @@ public class MapActivity extends Activity {
         config.setUserAgentValue(getPackageName());
         config.setTileFileSystemCacheMaxBytes(120L * 1024L * 1024L);
         theme = Theme.of(this);
+        Ui.theme(theme);
         night = Prefs.darkTheme(this);
         setContentView(buildRoot());
         hideSystemUi();
@@ -88,7 +89,7 @@ public class MapActivity extends Activity {
         root.setBackgroundColor(theme.bg);
         root.setLayoutDirection(Prefs.isRtl(this) ? View.LAYOUT_DIRECTION_RTL : View.LAYOUT_DIRECTION_LTR);
         int pad = Ui.dp(this, 20);
-        root.setPadding(pad, Ui.dp(this, 14), pad, 0);
+        root.setPadding(pad, Ui.dp(this, 12), pad, 0);
 
         root.addView(buildHeader());
 
@@ -107,7 +108,7 @@ public class MapActivity extends Activity {
 
     private View buildHeader() {
         LinearLayout header = Ui.row(this);
-        header.addView(Ui.text(this, res().getString(R.string.map_title), 26f, theme.text, true),
+        header.addView(Ui.text(this, res().getString(R.string.map_title), Tokens.TITLE, theme.text, true),
                 Ui.weighted(ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
 
         nightButton = pill(res().getString(R.string.map_night), new View.OnClickListener() {
@@ -129,7 +130,7 @@ public class MapActivity extends Activity {
         });
         LinearLayout.LayoutParams dlp = Ui.lp(ViewGroup.LayoutParams.WRAP_CONTENT,
                 ViewGroup.LayoutParams.WRAP_CONTENT);
-        dlp.setMarginStart(Ui.dp(this, 10));
+        dlp.setMarginStart(Ui.dp(this, 8));
         header.addView(download, dlp);
 
         TextView done = pill(res().getString(R.string.done), new View.OnClickListener() {
@@ -140,24 +141,24 @@ public class MapActivity extends Activity {
         });
         LinearLayout.LayoutParams doneLp = Ui.lp(ViewGroup.LayoutParams.WRAP_CONTENT,
                 ViewGroup.LayoutParams.WRAP_CONTENT);
-        doneLp.setMarginStart(Ui.dp(this, 10));
+        doneLp.setMarginStart(Ui.dp(this, 8));
         header.addView(done, doneLp);
 
-        status = Ui.text(this, "", 14f, theme.muted, false);
+        status = Ui.text(this, "", Tokens.BODY, theme.muted, false);
         LinearLayout wrapper = Ui.column(this);
         wrapper.addView(header);
         LinearLayout.LayoutParams statusLp = new LinearLayout.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
-        statusLp.topMargin = Ui.dp(this, 6);
+        statusLp.topMargin = Ui.dp(this, 4);
         wrapper.addView(status, statusLp);
         return wrapper;
     }
 
     private TextView pill(String label, View.OnClickListener listener) {
-        TextView t = Ui.text(this, label, 15f, theme.text, false);
+        TextView t = Ui.text(this, label, Tokens.BODY, theme.text, false);
         t.setGravity(Gravity.CENTER);
-        t.setBackground(Ui.card(this, theme.surfaceAlt, 14f));
-        t.setPadding(Ui.dp(this, 16), Ui.dp(this, 10), Ui.dp(this, 16), Ui.dp(this, 10));
+        t.setBackground(Ui.card(this, theme.surfaceAlt, 12f));
+        t.setPadding(Ui.dp(this, 16), Ui.dp(this, 8), Ui.dp(this, 16), Ui.dp(this, 8));
         t.setOnClickListener(listener);
         return t;
     }
@@ -274,8 +275,8 @@ public class MapActivity extends Activity {
                     @Override
                     public void updateProgress(int progress, int currentZoomLevel,
                                                int zoomMin, int zoomMax) {
-                        status.setText(res().getString(R.string.map_progress, progress,
-                                currentZoomLevel));
+                        status.setText(Tokens.latinDigits(res().getString(R.string.map_progress, progress,
+                                currentZoomLevel)));
                     }
 
                     @Override
@@ -285,7 +286,7 @@ public class MapActivity extends Activity {
 
                     @Override
                     public void setPossibleTilesInArea(int total) {
-                        status.setText(res().getString(R.string.map_tiles, total));
+                        status.setText(Tokens.latinDigits(res().getString(R.string.map_tiles, total)));
                     }
 
                     @Override
