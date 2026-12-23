@@ -661,7 +661,9 @@ public class LauncherActivity extends Activity implements SensorEventListener {
     }
 
     private LinearLayout.LayoutParams tileLp(int weight, int marginStart) {
-        LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(0, 0, weight);
+        // height must be MATCH_PARENT: a tile inside a horizontal row takes the row's height
+        LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(
+                0, ViewGroup.LayoutParams.MATCH_PARENT, weight);
         lp.setMarginStart(Ui.dp(this, marginStart));
         lp.bottomMargin = Ui.dp(this, Tokens.S3);
         return lp;
