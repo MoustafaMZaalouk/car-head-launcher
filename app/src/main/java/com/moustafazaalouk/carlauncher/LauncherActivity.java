@@ -100,6 +100,7 @@ public class LauncherActivity extends Activity implements SensorEventListener {
     protected void onCreate(Bundle saved) {
         super.onCreate(saved);
         theme = Theme.of(this);
+        Ui.theme(theme);
         res = Prefs.resources(this);
         appliedState = stateKey();
         pageWidth = getResources().getDisplayMetrics().widthPixels;
@@ -156,7 +157,7 @@ public class LauncherActivity extends Activity implements SensorEventListener {
         root.setBackgroundColor(theme.bg);
         root.setLayoutDirection(Prefs.isRtl(this) ? View.LAYOUT_DIRECTION_RTL : View.LAYOUT_DIRECTION_LTR);
         int hPad = Ui.dp(this, 20);
-        root.setPadding(hPad, Ui.dp(this, 14), hPad, Ui.dp(this, 10));
+        root.setPadding(hPad, Ui.dp(this, 12), hPad, Ui.dp(this, 8));
 
         root.addView(buildHeader());
         root.addView(buildPager(), Ui.fillWeighted(1f));
@@ -170,14 +171,14 @@ public class LauncherActivity extends Activity implements SensorEventListener {
         LinearLayout clockBox = Ui.column(this);
         int heightDp = getResources().getConfiguration().screenHeightDp;
         if (heightDp <= 0) heightDp = 600;
-        float clockSp = Math.max(40f, Math.min(96f, heightDp * 0.135f));
-        float dateSp = Math.max(13f, Math.min(26f, heightDp * 0.032f));
+        float clockSp = Math.max(44f, Math.min(Tokens.DISPLAY, heightDp * 0.15f));
+        float dateSp = Math.max(Tokens.CAPTION, Math.min(Tokens.HEADING, heightDp * 0.032f));
         timeView = Ui.text(this, "--:--", clockSp, theme.text, true);
         dateView = Ui.text(this, "", dateSp, theme.muted, false);
         clockBox.addView(timeView);
         LinearLayout.LayoutParams dateLp = Ui.lp(ViewGroup.LayoutParams.WRAP_CONTENT,
                 ViewGroup.LayoutParams.WRAP_CONTENT);
-        dateLp.topMargin = Ui.dp(this, 2);
+        dateLp.topMargin = Ui.dp(this, 0);
         clockBox.addView(dateView, dateLp);
         header.addView(clockBox, Ui.weighted(ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
 
@@ -192,7 +193,7 @@ public class LauncherActivity extends Activity implements SensorEventListener {
             dashboard.addView(headingView, hl);
             LinearLayout.LayoutParams dl = Ui.lp(ViewGroup.LayoutParams.WRAP_CONTENT,
                     ViewGroup.LayoutParams.WRAP_CONTENT);
-            dl.setMarginEnd(Ui.dp(this, 10));
+            dl.setMarginEnd(Ui.dp(this, 8));
             header.addView(dashboard, dl);
         }
 
@@ -203,10 +204,10 @@ public class LauncherActivity extends Activity implements SensorEventListener {
                         startActivity(new Intent(LauncherActivity.this, MapActivity.class));
                     }
                 });
-        int keySize = Ui.dp(this, 54);
+        int keySize = Ui.dp(this, 48);
         header.addView(mapButton, Ui.lp(keySize, keySize));
 
-        ImageButton settings = Ui.key(this, R.drawable.ic_sliders,
+        ImageButton settings = Ui.key(this, R.drawable.ic_settings,
                 res.getString(R.string.settings), theme.muted, new View.OnClickListener() {
                     @Override
                     public void onClick(View v) {
@@ -228,7 +229,7 @@ public class LauncherActivity extends Activity implements SensorEventListener {
         TextView t = Ui.text(this, label, sp, theme.text, false);
         t.setGravity(Gravity.CENTER);
         t.setBackground(Ui.card(this, theme.surfaceAlt, 12f));
-        t.setPadding(Ui.dp(this, 14), Ui.dp(this, 8), Ui.dp(this, 14), Ui.dp(this, 8));
+        t.setPadding(Ui.dp(this, 12), Ui.dp(this, 8), Ui.dp(this, 12), Ui.dp(this, 8));
         return t;
     }
 
@@ -255,7 +256,7 @@ public class LauncherActivity extends Activity implements SensorEventListener {
                 } else if (event.getAction() == android.view.MotionEvent.ACTION_UP) {
                     float delta = event.getX() - startX;
                     int page = pager.getScrollX() > pageWidth / 2 ? 1 : 0;
-                    if (Math.abs(delta) > Ui.dp(LauncherActivity.this, 60)) {
+                    if (Math.abs(delta) > Ui.dp(LauncherActivity.this, 48)) {
                         page = delta < 0 ? 1 : 0;
                     }
                     snapTo(page);
@@ -284,7 +285,7 @@ public class LauncherActivity extends Activity implements SensorEventListener {
         scroll.setVerticalScrollBarEnabled(false);
         scroll.setLayoutDirection(Prefs.isRtl(this) ? View.LAYOUT_DIRECTION_RTL : View.LAYOUT_DIRECTION_LTR);
         LinearLayout page = Ui.column(this);
-        int p = Ui.dp(this, 2);
+        int p = Ui.dp(this, 0);
         page.setPadding(p, 0, p, Ui.dp(this, 8));
 
         page.addView(buildProjectionCard());
@@ -319,8 +320,8 @@ public class LauncherActivity extends Activity implements SensorEventListener {
             }
         });
         LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(
-                ViewGroup.LayoutParams.MATCH_PARENT, Ui.dp(this, 84));
-        lp.bottomMargin = Ui.dp(this, 10);
+                ViewGroup.LayoutParams.MATCH_PARENT, Ui.dp(this, 48));
+        lp.bottomMargin = Ui.dp(this, 8);
         projectionCard.setLayoutParams(lp);
         return projectionCard;
     }
@@ -339,8 +340,8 @@ public class LauncherActivity extends Activity implements SensorEventListener {
             }
         });
         LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(
-                ViewGroup.LayoutParams.MATCH_PARENT, Ui.dp(this, 84));
-        lp.bottomMargin = Ui.dp(this, 10);
+                ViewGroup.LayoutParams.MATCH_PARENT, Ui.dp(this, 48));
+        lp.bottomMargin = Ui.dp(this, 8);
         navCard.setLayoutParams(lp);
         return navCard;
     }
@@ -354,21 +355,21 @@ public class LauncherActivity extends Activity implements SensorEventListener {
         artView = new ImageView(this);
         artView.setBackground(Ui.card(this, theme.surfaceAlt, 12f));
         artView.setScaleType(ImageView.ScaleType.CENTER_CROP);
-        int artSize = Ui.dp(this, 60);
+        int artSize = Ui.dp(this, 48);
         card.addView(artView, Ui.lp(artSize, artSize));
 
         LinearLayout texts = Ui.column(this);
         LinearLayout.LayoutParams textsLp = Ui.weighted(ViewGroup.LayoutParams.WRAP_CONTENT, 1f);
-        textsLp.setMarginStart(Ui.dp(this, 14));
+        textsLp.setMarginStart(Ui.dp(this, 12));
         texts.setLayoutParams(textsLp);
-        texts.addView(Ui.label(this, res.getString(R.string.media_title), 11f, theme.muted));
-        trackView = Ui.text(this, "", 19f, theme.text, false);
+        texts.addView(Ui.label(this, res.getString(R.string.media_title), theme.muted));
+        trackView = Ui.text(this, "", Tokens.HEADING, theme.text, false);
         trackView.setMaxLines(1);
         trackView.setEllipsize(android.text.TextUtils.TruncateAt.END);
-        artistView = Ui.text(this, "", 14f, theme.muted, false);
+        artistView = Ui.text(this, "", Tokens.BODY, theme.muted, false);
         artistView.setMaxLines(1);
         artistView.setEllipsize(android.text.TextUtils.TruncateAt.END);
-        mediaHint = Ui.text(this, res.getString(R.string.media_grant), 13f, theme.accent, false);
+        mediaHint = Ui.text(this, res.getString(R.string.media_grant), Tokens.CAPTION, theme.accent, false);
         mediaHint.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View v) {
@@ -385,7 +386,7 @@ public class LauncherActivity extends Activity implements SensorEventListener {
         card.addView(texts);
 
         LinearLayout buttons = Ui.row(this);
-        int size = Ui.dp(this, 50);
+        int size = Ui.dp(this, 48);
         buttons.addView(mediaKey(R.drawable.ic_prev, R.string.prev_track,
                 android.view.KeyEvent.KEYCODE_MEDIA_PREVIOUS, size, 0));
         buttons.addView(mediaKey(R.drawable.ic_play, R.string.play_pause,
@@ -396,7 +397,7 @@ public class LauncherActivity extends Activity implements SensorEventListener {
 
         LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
-        lp.bottomMargin = Ui.dp(this, 10);
+        lp.bottomMargin = Ui.dp(this, 8);
         card.setLayoutParams(lp);
         return card;
     }
@@ -419,10 +420,10 @@ public class LauncherActivity extends Activity implements SensorEventListener {
     private View buildFavouritesStrip() {
         LinearLayout wrapper = Ui.column(this);
         LinearLayout labelRow = Ui.row(this);
-        labelRow.addView(Ui.label(this, res.getString(R.string.favourites), 11f, theme.muted));
+        labelRow.addView(Ui.label(this, res.getString(R.string.favourites), theme.muted));
         LinearLayout.LayoutParams labelLp = new LinearLayout.LayoutParams(
                 ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);
-        labelLp.bottomMargin = Ui.dp(this, 6);
+        labelLp.bottomMargin = Ui.dp(this, 4);
         wrapper.addView(labelRow, labelLp);
 
         favouritesStrip = Ui.row(this);
@@ -432,22 +433,22 @@ public class LauncherActivity extends Activity implements SensorEventListener {
 
     private View buildAppsPage() {
         LinearLayout page = Ui.column(this);
-        int p = Ui.dp(this, 2);
+        int p = Ui.dp(this, 0);
         page.setPadding(p, 0, p, 0);
 
         LinearLayout labelRow = Ui.row(this);
-        labelRow.addView(Ui.label(this, res.getString(R.string.apps_title), 11f, theme.muted),
+        labelRow.addView(Ui.label(this, res.getString(R.string.apps_title), theme.muted),
                 Ui.weighted(ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
-        labelRow.addView(Ui.text(this, res.getString(R.string.apps_pin_hint), 12f, theme.muted, false));
+        labelRow.addView(Ui.text(this, res.getString(R.string.apps_pin_hint), Tokens.CAPTION, theme.muted, false));
         LinearLayout.LayoutParams labelLp = new LinearLayout.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
-        labelLp.bottomMargin = Ui.dp(this, 6);
+        labelLp.bottomMargin = Ui.dp(this, 4);
         page.addView(labelRow, labelLp);
 
         grid = new GridView(this);
         grid.setNumColumns(columnCount());
         grid.setVerticalSpacing(Ui.dp(this, 4));
-        grid.setHorizontalSpacing(Ui.dp(this, 2));
+        grid.setHorizontalSpacing(Ui.dp(this, 0));
         grid.setStretchMode(GridView.STRETCH_COLUMN_WIDTH);
         grid.setSelector(android.R.color.transparent);
         grid.setClipToPadding(false);
@@ -498,12 +499,12 @@ public class LauncherActivity extends Activity implements SensorEventListener {
                 }
             });
             LinearLayout.LayoutParams dotLp = Ui.lp(Ui.dp(this, 8), Ui.dp(this, 8));
-            dotLp.setMarginEnd(Ui.dp(this, 6));
+            dotLp.setMarginEnd(Ui.dp(this, 4));
             dots.addView(dot, dotLp);
         }
         LinearLayout.LayoutParams dotsLp = Ui.lp(ViewGroup.LayoutParams.WRAP_CONTENT,
                 ViewGroup.LayoutParams.WRAP_CONTENT);
-        dotsLp.setMarginEnd(Ui.dp(this, 14));
+        dotsLp.setMarginEnd(Ui.dp(this, 12));
         footer.addView(dots, dotsLp);
 
         footer.addView(seekBox(R.string.brightness, true), Ui.weighted(
@@ -544,7 +545,7 @@ public class LauncherActivity extends Activity implements SensorEventListener {
                 ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
         boxLp.setMarginEnd(Ui.dp(this, 16));
         box.setLayoutParams(boxLp);
-        box.addView(Ui.label(this, res.getString(labelRes), 10f, theme.muted));
+        box.addView(Ui.label(this, res.getString(labelRes), theme.muted));
 
         SeekBar bar = new SeekBar(this);
         bar.setProgressTintList(ColorStateList.valueOf(theme.accent));
@@ -595,15 +596,15 @@ public class LauncherActivity extends Activity implements SensorEventListener {
             });
         }
         box.addView(bar, new LinearLayout.LayoutParams(
-                ViewGroup.LayoutParams.MATCH_PARENT, Ui.dp(this, 30)));
+                ViewGroup.LayoutParams.MATCH_PARENT, Ui.dp(this, 32)));
         return box;
     }
 
     private TextView pill(int labelRes, View.OnClickListener listener) {
-        TextView t = Ui.text(this, res.getString(labelRes), 13f, theme.text, false);
+        TextView t = Ui.text(this, res.getString(labelRes), Tokens.CAPTION, theme.text, false);
         t.setGravity(Gravity.CENTER);
         t.setBackground(Ui.card(this, theme.surfaceAlt, 12f));
-        t.setPadding(Ui.dp(this, 12), Ui.dp(this, 9), Ui.dp(this, 12), Ui.dp(this, 9));
+        t.setPadding(Ui.dp(this, 12), Ui.dp(this, 8), Ui.dp(this, 12), Ui.dp(this, 8));
         t.setOnClickListener(listener);
         LinearLayout.LayoutParams lp = Ui.lp(ViewGroup.LayoutParams.WRAP_CONTENT,
                 ViewGroup.LayoutParams.WRAP_CONTENT);
@@ -665,7 +666,7 @@ public class LauncherActivity extends Activity implements SensorEventListener {
         if (app.icon != null) icon.setImageDrawable(app.icon);
         int size = Ui.dp(this, 40);
         cell.addView(icon, Ui.lp(size, size));
-        TextView label = Ui.text(this, app.label, 11f, theme.text, false);
+        TextView label = Ui.text(this, app.label, Tokens.LABEL, theme.text, false);
         label.setMaxLines(1);
         label.setEllipsize(android.text.TextUtils.TruncateAt.END);
         label.setGravity(Gravity.CENTER_HORIZONTAL);
@@ -676,7 +677,7 @@ public class LauncherActivity extends Activity implements SensorEventListener {
                 launch(app.packageName);
             }
         });
-        LinearLayout.LayoutParams lp = Ui.lp(Ui.dp(this, 84), ViewGroup.LayoutParams.WRAP_CONTENT);
+        LinearLayout.LayoutParams lp = Ui.lp(Ui.dp(this, 48), ViewGroup.LayoutParams.WRAP_CONTENT);
         lp.setMarginEnd(Ui.dp(this, 4));
         cell.setLayoutParams(lp);
         return cell;
@@ -691,21 +692,21 @@ public class LauncherActivity extends Activity implements SensorEventListener {
         } else {
             iconView.setImageResource(R.drawable.ic_launcher);
         }
-        int iconSize = Ui.dp(this, 46);
+        int iconSize = Ui.dp(this, 48);
         card.addView(iconView, Ui.lp(iconSize, iconSize));
 
         LinearLayout texts = Ui.column(this);
         LinearLayout.LayoutParams textsLp = Ui.weighted(ViewGroup.LayoutParams.WRAP_CONTENT, 1f);
         textsLp.setMarginStart(Ui.dp(this, 16));
         texts.setLayoutParams(textsLp);
-        texts.addView(Ui.label(this, overline, 11f, theme.accent));
-        TextView titleView = Ui.text(this, title, 21f, theme.text, false);
+        texts.addView(Ui.label(this, overline, theme.accent));
+        TextView titleView = Ui.text(this, title, Tokens.HEADING, theme.text, false);
         LinearLayout.LayoutParams titleLp = Ui.lp(ViewGroup.LayoutParams.WRAP_CONTENT,
                 ViewGroup.LayoutParams.WRAP_CONTENT);
-        titleLp.topMargin = Ui.dp(this, 3);
+        titleLp.topMargin = Ui.dp(this, 4);
         texts.addView(titleView, titleLp);
         if (hint != null) {
-            texts.addView(Ui.text(this, hint, 12f, theme.muted, false));
+            texts.addView(Ui.text(this, hint, Tokens.CAPTION, theme.muted, false));
         }
         card.addView(texts);
     }
@@ -742,8 +743,8 @@ public class LauncherActivity extends Activity implements SensorEventListener {
         SimpleDateFormat time = new SimpleDateFormat(Prefs.clock24(this) ? "HH:mm" : "h:mm", locale);
         SimpleDateFormat date = new SimpleDateFormat("EEEE d MMMM", locale);
         Date now = new Date();
-        if (timeView != null) timeView.setText(time.format(now));
-        if (dateView != null) dateView.setText(date.format(now));
+        if (timeView != null) timeView.setText(Tokens.latinDigits(time.format(now)));
+        if (dateView != null) dateView.setText(Tokens.latinDigits(date.format(now)));
     }
 
     private void updateMedia() {
@@ -841,7 +842,8 @@ public class LauncherActivity extends Activity implements SensorEventListener {
         }
         lastLocation = location;
         float kmh = location.hasSpeed() ? location.getSpeed() * 3.6f : -1f;
-        speedView.setText(kmh < 0 ? "-- km/h" : res.getString(R.string.speed, Math.round(kmh)));
+        speedView.setText(kmh < 0 ? "-- km/h"
+                : Tokens.latinDigits(res.getString(R.string.speed, Math.round(kmh))));
     }
 
     private Location lastKnown() {
@@ -1012,13 +1014,13 @@ public class LauncherActivity extends Activity implements SensorEventListener {
             } else {
                 cell = Ui.column(LauncherActivity.this);
                 cell.setGravity(Gravity.CENTER_HORIZONTAL);
-                cell.setPadding(Ui.dp(LauncherActivity.this, 6), Ui.dp(LauncherActivity.this, 6),
-                        Ui.dp(LauncherActivity.this, 6), Ui.dp(LauncherActivity.this, 6));
+                cell.setPadding(Ui.dp(LauncherActivity.this, 4), Ui.dp(LauncherActivity.this, 4),
+                        Ui.dp(LauncherActivity.this, 4), Ui.dp(LauncherActivity.this, 4));
                 icon = new ImageView(LauncherActivity.this);
                 icon.setScaleType(ImageView.ScaleType.FIT_CENTER);
-                int iconSize = Ui.dp(LauncherActivity.this, 46);
+                int iconSize = Ui.dp(LauncherActivity.this, 48);
                 cell.addView(icon, Ui.lp(iconSize, iconSize));
-                label = Ui.text(LauncherActivity.this, "", 12f, theme.text, false);
+                label = Ui.text(LauncherActivity.this, "", Tokens.CAPTION, theme.text, false);
                 label.setGravity(Gravity.CENTER_HORIZONTAL);
                 label.setMaxLines(1);
                 label.setEllipsize(android.text.TextUtils.TruncateAt.END);
