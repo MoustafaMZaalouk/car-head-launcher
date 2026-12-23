@@ -1,14 +1,12 @@
 name: Design screenshots
 
 # Renders the real app on an Android emulator and commits the PNGs to docs/screens.
-# Run it by hand from the Actions tab; it never runs on push.
+# Manual only: this is a design tool, not part of CI, and an emulator boot is the kind of
+# job that fails for reasons unrelated to the code. It must never email a failure notice
+# because someone changed a file.
 
 on:
   workflow_dispatch:
-  push:
-    paths:
-      - '.github/workflows/screens.yml'
-# Bumping this file re-renders the screens: 11
 
 permissions:
   contents: write
