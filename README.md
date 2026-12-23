@@ -3,7 +3,7 @@
 A home-screen replacement for Chinese Android head units, built for a unit with 1–2 GB of
 RAM on an older Android build. Arabic and English are both first-class.
 
-* minSdk 21 (Android 5.0), targetSdk 34, version 0.3.0
+* minSdk 21 (Android 5.0), targetSdk 34, version 0.4.0
 * Dependencies: osmdroid (Apache-2.0) for the map view, Lucide icons (ISC) as vector
   drawables. Everything else is the Android framework: no services of its own, no
   receivers, no analytics.
@@ -58,8 +58,26 @@ not mockups.
   tint, and **Download this area**, which caches a chosen radius (about 5, 15 or 30 km,
   zoom 11–16) so that area keeps working without a connection.
 
-**Media**
-* Previous, play/pause and next are sent as media keys to whatever app is playing.
+**Music**
+* A player for audio already on the unit: it lists every track the system indexes, plays
+  them with one MediaPlayer, and advances through the queue on its own. Previous, play/pause
+  and next also work as media keys for whatever other app is playing.
+* It needs read access to audio (READ_MEDIA_AUDIO on Android 13+, READ_EXTERNAL_STORAGE
+  below that) and asks for it the first time the player opens.
+
+**Bluetooth**
+* A panel listing the phones already paired with the unit, with a Connect button that asks
+  the system for an A2DP connection, a Turn-on button when the radio is off, and a link to
+  the system Bluetooth settings.
+* The A2DP connect call is a hidden platform method, so it is made reflectively: when the
+  unit refuses, the panel opens the system Bluetooth screen instead of pretending it worked.
+
+**Home layouts**
+* Three, switchable in Settings: **Cards** (stacked cards), **Tiles** (a dashboard of large
+  tiles) and **Focus** (one huge clock with a dock of round buttons). All three use the same
+  tokens, icons and Arabic rules.
+
+**Media keys**
 * With notification access granted, the card shows the track title, artist and album art.
   Without it, the card says so and offers the settings link; nothing else breaks.
 
@@ -89,6 +107,10 @@ not mockups.
   Camera button opens the camera app if one exists.
 * **Brightness may be window-only** until the app is granted `WRITE_SETTINGS`.
 * **No widgets, no swipe-up app drawer, no OBD/TPMS, no custom shortcut rows.**
+* **No streaming.** The player only plays files on the unit; it is not Spotify or YouTube
+  Music. Those still work through the media keys and the now-playing card.
+* **Bluetooth pairing is the system's job.** The panel connects to phones that are already
+  paired; new pairing goes through the unit's Bluetooth settings.
 * **Not tested on a physical head unit.** The code compiles against API 34 and the APK
   builds and installs, but the layout has not been seen on real hardware. Sizes scale from
   the screen's dp, so anything that looks off is a small tweak, not a rewrite.
