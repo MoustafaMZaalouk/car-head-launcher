@@ -8,7 +8,7 @@ on:
   push:
     paths:
       - '.github/workflows/screens.yml'
-# Bumping this file re-renders the screens: 9
+# Bumping this file re-renders the screens: 10
 
 permissions:
   contents: write
@@ -63,6 +63,7 @@ jobs:
             sleep 4
             echo "== audio file"
             ffmpeg -y -f lavfi -i "sine=frequency=440:duration=45" -q:a 9 /tmp/demo.mp3 || true
+            adb shell mkdir -p /sdcard/Music || true
             adb push /tmp/demo.mp3 /sdcard/Music/demo.mp3 || true
             adb shell am broadcast -a android.intent.action.MEDIA_SCANNER_SCAN_FILE -d file:///sdcard/Music/demo.mp3 || true
             sleep 3
@@ -105,6 +106,14 @@ jobs:
           done
           if [ -s docs/screens/screens.b64.new ]; then mv docs/screens/screens.b64.new docs/screens/screens.b64; else rm -f docs/screens/screens.b64.new; fi
           wc -c docs/screens/screens.b64
+          mkdir -p docs/screens/parts
+          rm -f docs/screens/parts/*
+          for f in docs/screens/*.png; do
+            [ -e "$f" ] || continue
+            b=$(basename "$f" .png)
+            base64 -w0 "$f" | split -b 8000 - "docs/screens/parts/$b.part."
+          done
+          ls docs/screens/parts | head -40
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add -A docs/screens
