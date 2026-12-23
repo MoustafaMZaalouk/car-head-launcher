@@ -20,6 +20,7 @@ public final class Prefs {
     private static final String KEY_ACCENT = "accent";
     private static final String KEY_FAVOURITES = "favourites";
     private static final String KEY_DASHBOARD = "dashboard";
+    private static final String KEY_LAYOUT = "layout_style";
 
     private Prefs() {
     }
@@ -93,6 +94,15 @@ public final class Prefs {
 
     public static void setDashboard(Context c, boolean value) {
         sp(c).edit().putBoolean(KEY_DASHBOARD, value).apply();
+    }
+
+    /** 0 cards, 1 tiles, 2 focus. */
+    public static int layoutStyle(Context c) {
+        return sp(c).getInt(KEY_LAYOUT, 0);
+    }
+
+    public static void setLayoutStyle(Context c, int value) {
+        sp(c).edit().putInt(KEY_LAYOUT, Math.max(0, Math.min(2, value))).apply();
     }
 
     public static Locale locale(Context c) {
