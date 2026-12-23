@@ -29,6 +29,13 @@ The screens are built from one token file (`Tokens.java`), not from ad-hoc numbe
   distance, and Latin digits everywhere — Android would otherwise format an Arabic locale
   with Arabic-Indic digits, giving a clock that does not match the speed readout.
 
+## Screenshots
+
+`docs/screens/` holds real captures of the app running on an Android 30 emulator at
+1024x600, produced by `.github/workflows/screens.yml` — home and apps in English, settings
+and the map, then the same two screens in Arabic. They are screenshots of the built APK,
+not mockups.
+
 ## What works
 
 **Home screen**
