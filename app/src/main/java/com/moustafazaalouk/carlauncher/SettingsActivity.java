@@ -33,6 +33,7 @@ public class SettingsActivity extends Activity {
     protected void onCreate(Bundle saved) {
         super.onCreate(saved);
         theme = Theme.of(this);
+        Ui.theme(theme);
         res = Prefs.resources(this);
         setContentView(buildRoot());
         if (getIntent() != null && getIntent().getBooleanExtra(EXTRA_PICK_PROJECTION, false)) {
@@ -79,12 +80,12 @@ public class SettingsActivity extends Activity {
 
     private View buildTitle() {
         LinearLayout row = Ui.row(this);
-        row.addView(Ui.text(this, res.getString(R.string.settings), 32f, theme.text, true),
+        row.addView(Ui.text(this, res.getString(R.string.settings), Tokens.TITLE, theme.text, true),
                 Ui.weighted(ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
-        TextView done = Ui.text(this, res.getString(R.string.done), 16f, theme.bg, false);
+        TextView done = Ui.text(this, res.getString(R.string.done), Tokens.BODY, theme.bg, false);
         done.setGravity(Gravity.CENTER);
-        done.setBackground(Ui.card(this, theme.accent, 14f));
-        done.setPadding(Ui.dp(this, 20), Ui.dp(this, 9), Ui.dp(this, 20), Ui.dp(this, 9));
+        done.setBackground(Ui.card(this, theme.accent, 12f));
+        done.setPadding(Ui.dp(this, 20), Ui.dp(this, 8), Ui.dp(this, 20), Ui.dp(this, 8));
         done.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View v) {
@@ -101,15 +102,15 @@ public class SettingsActivity extends Activity {
 
     private LinearLayout card(int labelRes) {
         LinearLayout card = Ui.column(this);
-        card.setBackground(Ui.card(this, theme.surface, 18f));
+        card.setBackground(Ui.card(this, theme.surface, 20f));
         int p = Ui.dp(this, 16);
         card.setPadding(p, p, p, p);
         LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
-        lp.bottomMargin = Ui.dp(this, 10);
+        lp.bottomMargin = Ui.dp(this, 8);
         card.setLayoutParams(lp);
         if (labelRes != 0) {
-            card.addView(Ui.label(this, res.getString(labelRes), 11f, theme.muted));
+            card.addView(Ui.label(this, res.getString(labelRes), theme.muted));
         }
         return card;
     }
@@ -118,16 +119,16 @@ public class SettingsActivity extends Activity {
         LinearLayout row = Ui.row(this);
         LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
-        lp.topMargin = Ui.dp(this, 10);
+        lp.topMargin = Ui.dp(this, 8);
         row.setLayoutParams(lp);
         return row;
     }
 
     private TextView option(String text, boolean selected, View.OnClickListener listener) {
-        TextView t = Ui.text(this, text, 15f, selected ? theme.accent : theme.muted, false);
+        TextView t = Ui.text(this, text, Tokens.BODY, selected ? theme.accent : theme.muted, false);
         t.setGravity(Gravity.CENTER);
         t.setBackground(Ui.card(this, selected ? theme.accentDim : theme.surfaceAlt, 12f));
-        t.setPadding(Ui.dp(this, 10), Ui.dp(this, 12), Ui.dp(this, 10), Ui.dp(this, 12));
+        t.setPadding(Ui.dp(this, 8), Ui.dp(this, 12), Ui.dp(this, 8), Ui.dp(this, 12));
         t.setOnClickListener(listener);
         return t;
     }
@@ -167,7 +168,7 @@ public class SettingsActivity extends Activity {
     private LinearLayout.LayoutParams weight() {
         LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(0,
                 ViewGroup.LayoutParams.WRAP_CONTENT, 1f);
-        lp.setMarginEnd(Ui.dp(this, 6));
+        lp.setMarginEnd(Ui.dp(this, 4));
         return lp;
     }
 
@@ -192,7 +193,7 @@ public class SettingsActivity extends Activity {
                 }), weight());
         card.addView(row);
 
-        card.addView(Ui.label(this, res.getString(R.string.accent), 11f, theme.muted));
+        card.addView(Ui.label(this, res.getString(R.string.accent), theme.muted));
         LinearLayout swatches = Ui.row(this);
         LinearLayout.LayoutParams swatchLp = new LinearLayout.LayoutParams(
                 ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);
@@ -210,8 +211,8 @@ public class SettingsActivity extends Activity {
                     recreate();
                 }
             });
-            LinearLayout.LayoutParams dotLp = Ui.lp(Ui.dp(this, 34), Ui.dp(this, 34));
-            dotLp.setMarginEnd(Ui.dp(this, 10));
+            LinearLayout.LayoutParams dotLp = Ui.lp(Ui.dp(this, 32), Ui.dp(this, 32));
+            dotLp.setMarginEnd(Ui.dp(this, 8));
             if (i == current) {
                 dot.setAlpha(1f);
                 dot.setScaleX(1.15f);
@@ -241,14 +242,14 @@ public class SettingsActivity extends Activity {
                         Prefs.setDashboard(SettingsActivity.this, isChecked);
                     }
                 }));
-        card.addView(Ui.text(this, res.getString(R.string.dashboard_hint), 12f, theme.muted, false));
+        card.addView(Ui.text(this, res.getString(R.string.dashboard_hint), Tokens.CAPTION, theme.muted, false));
         return card;
     }
 
     private View switchRow(int labelRes, boolean checked,
                            CompoundButton.OnCheckedChangeListener listener) {
         LinearLayout row = Ui.row(this);
-        row.addView(Ui.text(this, res.getString(labelRes), 16f, theme.text, false),
+        row.addView(Ui.text(this, res.getString(labelRes), Tokens.BODY, theme.text, false),
                 Ui.weighted(ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
         Switch toggle = new Switch(this);
         toggle.setChecked(checked);
@@ -256,7 +257,7 @@ public class SettingsActivity extends Activity {
         row.addView(toggle);
         LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
-        lp.bottomMargin = Ui.dp(this, 6);
+        lp.bottomMargin = Ui.dp(this, 4);
         row.setLayoutParams(lp);
         return row;
     }
@@ -293,7 +294,7 @@ public class SettingsActivity extends Activity {
                 AppEntry.load(this, pm, Prefs.locale(this)));
         String name = pkg == null ? res.getString(R.string.projection_none)
                 : AppEntry.labelOf(pm, pkg);
-        TextView value = Ui.text(this, name, 18f, theme.text, false);
+        TextView value = Ui.text(this, name, Tokens.HEADING, theme.text, false);
         LinearLayout.LayoutParams valueLp = new LinearLayout.LayoutParams(
                 ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);
         valueLp.topMargin = Ui.dp(this, 8);
@@ -345,8 +346,8 @@ public class SettingsActivity extends Activity {
 
     private View buildHomeCard() {
         LinearLayout card = card(0);
-        card.addView(Ui.text(this, res.getString(R.string.set_home), 16f, theme.text, false));
-        TextView hint = Ui.text(this, res.getString(R.string.set_home_hint), 12f, theme.muted, false);
+        card.addView(Ui.text(this, res.getString(R.string.set_home), Tokens.BODY, theme.text, false));
+        TextView hint = Ui.text(this, res.getString(R.string.set_home_hint), Tokens.CAPTION, theme.muted, false);
         LinearLayout.LayoutParams hintLp = new LinearLayout.LayoutParams(
                 ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);
         hintLp.topMargin = Ui.dp(this, 4);
