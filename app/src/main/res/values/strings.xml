@@ -64,6 +64,24 @@
     <string name="speed">%1$d km/h</string>
     <string name="set_home">Set as default home</string>
     <string name="set_home_hint">Android will ask which home app to use</string>
+    <string name="music_title">Music</string>
+    <string name="music_open">Open the player</string>
+    <string name="layout">Home layout</string>
+    <string name="layout_cards">Cards</string>
+    <string name="layout_tiles">Tiles</string>
+    <string name="layout_focus">Focus</string>
+    <string name="music_nothing">Nothing playing</string>
+    <string name="music_empty">No music on this unit</string>
+    <string name="music_empty_hint">Copy audio files to the unit, then reopen</string>
+    <string name="music_unknown_artist">Unknown artist</string>
+    <string name="bt_missing">This unit has no Bluetooth radio</string>
+    <string name="bt_on">Bluetooth is on</string>
+    <string name="bt_off">Bluetooth is off</string>
+    <string name="bt_turn_on">Turn Bluetooth on</string>
+    <string name="bt_none">Nothing paired yet</string>
+    <string name="bt_connect">Connect</string>
+    <string name="bt_connecting">Asking the unit to connect…</string>
+    <string name="bt_settings">Open Bluetooth settings</string>
     <string name="version">Version %1$s</string>
     <string-array name="cardinals">
         <item>N</item>
