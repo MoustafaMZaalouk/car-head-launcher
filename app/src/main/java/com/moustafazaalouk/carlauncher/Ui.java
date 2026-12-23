@@ -3,44 +3,72 @@ package com.moustafazaalouk.carlauncher;
 import android.content.Context;
 import android.graphics.Typeface;
 import android.graphics.drawable.GradientDrawable;
+import android.text.TextUtils;
 import android.view.Gravity;
 import android.view.View;
 import android.widget.ImageButton;
+import android.widget.ImageView;
 import android.widget.LinearLayout;
 import android.widget.TextView;
 
-/** Small view helpers so the screens stay readable and the styling stays in one place. */
+/** View helpers. Every colour, size and radius comes from {@link Theme} and {@link Tokens}. */
 public final class Ui {
 
+    private static Theme theme;
+
     private Ui() {
+    }
+
+    /** Each screen calls this once before building, so cards get the right hairline colour. */
+    public static void theme(Theme value) {
+        theme = value;
     }
 
     public static int dp(Context c, float value) {
         return Math.round(value * c.getResources().getDisplayMetrics().density);
     }
 
-    public static GradientDrawable card(Context c, int color, float radiusDp) {
+    public static GradientDrawable card(Context c, int fill, float radiusDp) {
         GradientDrawable d = new GradientDrawable();
         d.setShape(GradientDrawable.RECTANGLE);
-        d.setColor(color);
+        d.setColor(fill);
+        d.setCornerRadius(dp(c, radiusDp));
+        if (theme != null) {
+            d.setStroke(Math.max(1, dp(c, Tokens.HAIRLINE_DP)), theme.hairline);
+        }
+        return d;
+    }
+
+    public static GradientDrawable accentCard(Context c, int fill, float radiusDp) {
+        GradientDrawable d = new GradientDrawable();
+        d.setShape(GradientDrawable.RECTANGLE);
+        d.setColor(fill);
         d.setCornerRadius(dp(c, radiusDp));
         return d;
     }
 
-    public static TextView text(Context c, CharSequence value, float sp, int color, boolean light) {
+    public static TextView text(Context c, CharSequence value, float sp, int color, boolean display) {
         TextView t = new TextView(c);
         t.setText(value);
         t.setTextSize(sp);
         t.setTextColor(color);
-        t.setTypeface(Typeface.create(light ? "sans-serif-light" : "sans-serif", Typeface.NORMAL));
+        t.setTypeface(Tokens.typeface(c, display, false));
         t.setIncludeFontPadding(false);
+        t.setLineSpacing(0f, 1.05f);
         return t;
     }
 
-    public static TextView label(Context c, CharSequence value, float sp, int color) {
+    public static TextView strong(Context c, CharSequence value, float sp, int color) {
         TextView t = text(c, value, sp, color, false);
-        t.setLetterSpacing(0.06f);
-        t.setAllCaps(true);
+        t.setTypeface(Tokens.typeface(c, false, true));
+        return t;
+    }
+
+    public static TextView label(Context c, CharSequence value, int color) {
+        TextView t = text(c, value, Tokens.LABEL, color, false);
+        t.setAllCaps(!Prefs.isRtl(c));
+        // Letter spacing breaks Arabic letter joining, so it stays off in RTL.
+        t.setLetterSpacing(Prefs.isRtl(c) ? 0f : 0.08f);
         return t;
     }
 
@@ -49,10 +77,10 @@ public final class Ui {
         ImageButton b = new ImageButton(c);
         b.setImageResource(drawableRes);
         b.setContentDescription(description);
-        b.setBackground(card(c, c.getResources().getColor(R.color.surface_pressed), 18f));
+        b.setBackground(card(c, theme == null ? 0xFF141A20 : theme.surfaceAlt, Tokens.R_SMALL));
         b.setColorFilter(tint);
-        b.setScaleType(android.widget.ImageView.ScaleType.CENTER);
-        b.setPadding(dp(c, 14), dp(c, 14), dp(c, 14), dp(c, 14));
+        b.setScaleType(ImageView.ScaleType.CENTER);
+        b.setPadding(dp(c, Tokens.S3), dp(c, Tokens.S3), dp(c, Tokens.S3), dp(c, Tokens.S3));
         b.setOnClickListener(listener);
         return b;
     }
@@ -89,5 +117,10 @@ public final class Ui {
         View v = new View(c);
         v.setLayoutParams(new LinearLayout.LayoutParams(1, dp(c, heightDp)));
         return v;
+    }
+
+    public static void ellipsize(TextView view) {
+        view.setMaxLines(1);
+        view.setEllipsize(TextUtils.TruncateAt.END);
     }
 }
