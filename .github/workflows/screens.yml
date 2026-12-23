@@ -8,7 +8,7 @@ on:
   push:
     paths:
       - '.github/workflows/screens.yml'
-# Bumping this file re-renders the screens: 5
+# Bumping this file re-renders the screens: 6
 
 permissions:
   contents: write
@@ -75,10 +75,31 @@ jobs:
             adb exec-out screencap -p > docs/screens/04-map-en.png
             adb shell input keyevent 4
             sleep 2
+            # a real audio file, so the player screen has a track to show
+            ffmpeg -y -f lavfi -i "sine=frequency=440:duration=45" -q:a 9 /tmp/demo.mp3 >/dev/null 2>&1 || true
+            adb push /tmp/demo.mp3 /sdcard/Music/demo.mp3 || true
+            adb shell am broadcast -a android.intent.action.MEDIA_SCANNER_SCAN_FILE -d file:///sdcard/Music/demo.mp3 >/dev/null 2>&1 || true
+            sleep 3
+            adb shell am start -n com.moustafazaalouk.carlauncher/.MusicActivity
+            sleep 6
+            adb exec-out screencap -p > docs/screens/05-music-en.png
+            adb shell am start -n com.moustafazaalouk.carlauncher/.BluetoothActivity
+            sleep 5
+            adb exec-out screencap -p > docs/screens/06-bluetooth-en.png
+            # the two other home layouts
             adb shell am force-stop com.moustafazaalouk.carlauncher
-            adb shell am start -n com.moustafazaalouk.carlauncher/.LauncherActivity --es lang ar
-            sleep 12
-            adb exec-out screencap -p > docs/screens/05-home-ar.png
+            adb shell am start -n com.moustafazaalouk.carlauncher/.LauncherActivity --ei layout 1
+            sleep 9
+            adb exec-out screencap -p > docs/screens/07-home-tiles-en.png
+            adb shell am force-stop com.moustafazaalouk.carlauncher
+            adb shell am start -n com.moustafazaalouk.carlauncher/.LauncherActivity --ei layout 2
+            sleep 9
+            adb exec-out screencap -p > docs/screens/08-home-focus-en.png
+            # Arabic, back on the cards layout
+            adb shell am force-stop com.moustafazaalouk.carlauncher
+            adb shell am start -n com.moustafazaalouk.carlauncher/.LauncherActivity --es lang ar --ei layout 0
+            sleep 10
+            adb exec-out screencap -p > docs/screens/09-home-ar.png
             adb shell input tap 44 65
             sleep 6
             adb exec-out screencap -p > docs/screens/06-settings-ar.png
