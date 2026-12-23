@@ -8,7 +8,7 @@ on:
   push:
     paths:
       - '.github/workflows/screens.yml'
-# Bumping this file re-renders the screens: 1
+# Bumping this file re-renders the screens: 2
 
 permissions:
   contents: write
@@ -63,12 +63,17 @@ jobs:
             adb shell input swipe 880 320 140 320 250
             sleep 4
             adb exec-out screencap -p > docs/screens/02-apps-en.png
-            adb shell am start -n com.moustafazaalouk.carlauncher/.SettingsActivity
-            sleep 5
+            # the app is the home screen here, so drive it by tapping its own buttons
+            adb shell input tap 978 65
+            sleep 6
             adb exec-out screencap -p > docs/screens/03-settings-en.png
-            adb shell am start -n com.moustafazaalouk.carlauncher/.MapActivity
-            sleep 15
+            adb shell input keyevent 4
+            sleep 3
+            adb shell input tap 920 65
+            sleep 18
             adb exec-out screencap -p > docs/screens/04-map-en.png
+            adb shell input keyevent 4
+            sleep 2
             adb shell setprop persist.sys.locale ar-EG
             adb reboot || true
             sleep 60
@@ -81,8 +86,8 @@ jobs:
             adb shell am start -n com.moustafazaalouk.carlauncher/.LauncherActivity
             sleep 10
             adb exec-out screencap -p > docs/screens/05-home-ar.png
-            adb shell am start -n com.moustafazaalouk.carlauncher/.SettingsActivity
-            sleep 5
+            adb shell input tap 44 65
+            sleep 6
             adb exec-out screencap -p > docs/screens/06-settings-ar.png
             ls -l docs/screens
 
