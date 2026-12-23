@@ -3,10 +3,31 @@
 A home-screen replacement for Chinese Android head units, built for a unit with 1–2 GB of
 RAM on an older Android build. Arabic and English are both first-class.
 
-* minSdk 21 (Android 5.0), targetSdk 34, version 0.2.0
-* One dependency: osmdroid (Apache-2.0) for the map view. Everything else is the Android
-  framework: no services of its own, no receivers, no analytics.
-* Licence: MIT for this code, Apache-2.0 for osmdroid (see Licence below)
+* minSdk 21 (Android 5.0), targetSdk 34, version 0.3.0
+* Dependencies: osmdroid (Apache-2.0) for the map view, Lucide icons (ISC) as vector
+  drawables. Everything else is the Android framework: no services of its own, no
+  receivers, no analytics.
+* Licence: MIT for this code; Apache-2.0 and ISC for the two dependencies (see Licence)
+
+## Design system
+
+The screens are built from one token file (`Tokens.java`), not from ad-hoc numbers:
+
+* **Type scale**: display 76, title 26, heading 19, body 15, caption 13, label 11 (sp).
+  The clock is the only display-size text on the screen.
+* **Spacing**: a 4dp sub-grid inside an 8dp rhythm — 4, 8, 12, 16, 24, 32. Every padding
+  and margin comes from it.
+* **Radii**: 4 (dots), 12 (controls and chips), 20 (cards). Nothing else.
+* **Elevation**: one model — flat surfaces with a 1dp hairline edge at 12% contrast, no
+  drop shadows anywhere. Shadows read as mud on a car screen.
+* **Icons**: Lucide only, ISC licence, converted from the official SVGs to Android vector
+  drawables at 24dp. No mixed styles and no hand-drawn shapes.
+* **Palette**: one deep neutral background (#0B0F13) that stays readable in daylight, two
+  surface steps, four accents, and a light theme built from the same tokens.
+* **Arabic**: RTL gravity throughout, no letter-spacing (it breaks Arabic joining), no
+  all-caps (Arabic has no case), one weight family for Arabic so nothing turns muddy at
+  distance, and Latin digits everywhere — Android would otherwise format an Arabic locale
+  with Arabic-Indic digits, giving a clock that does not match the speed readout.
 
 ## What works
 
@@ -92,6 +113,8 @@ Locally, with Gradle 8.7 and an Android SDK installed: `gradle assembleDebug`.
 
 MIT for this code (see `LICENSE`). osmdroid is Apache-2.0 and is the only third-party
 library in the APK; its notice is kept in the dependency, not copied into this repo.
+Icons are from [Lucide](https://lucide.dev), ISC licence, converted from the official SVGs
+into vector drawables under `app/src/main/res/drawable`.
 
 Other open-source head-unit launchers were read for reference — LiteDash (GPL-3.0) and
 openlauncher (claims MIT, ships no licence file). No code was copied from either, which is
