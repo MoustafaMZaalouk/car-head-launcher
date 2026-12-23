@@ -210,7 +210,31 @@ public class SettingsActivity extends Activity {
                 }), weight());
         card.addView(row);
 
-        card.addView(Ui.label(this, res.getString(R.string.accent), theme.muted));
+        card.addView(Ui.label(this, res.getString(R.string.layout), theme.muted));
+        LinearLayout layouts = segmentedRow();
+        final String[] names = {
+                res.getString(R.string.layout_cards),
+                res.getString(R.string.layout_tiles),
+                res.getString(R.string.layout_focus)
+        };
+        int currentLayout = Prefs.layoutStyle(this);
+        for (int i = 0; i < names.length; i++) {
+            final int style = i;
+            layouts.addView(option(names[i], i == currentLayout, new View.OnClickListener() {
+                @Override
+                public void onClick(View v) {
+                    Prefs.setLayoutStyle(SettingsActivity.this, style);
+                    recreate();
+                }
+            }), weight());
+        }
+        card.addView(layouts);
+
+        LinearLayout.LayoutParams accentLp = new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+        accentLp.topMargin = Ui.dp(this, Tokens.S4);
+        TextView accentLabel = Ui.label(this, res.getString(R.string.accent), theme.muted);
+        card.addView(accentLabel, accentLp);
         LinearLayout swatches = Ui.row(this);
         LinearLayout.LayoutParams swatchLp = new LinearLayout.LayoutParams(
                 ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);
