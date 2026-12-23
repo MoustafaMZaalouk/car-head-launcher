@@ -8,7 +8,7 @@ on:
   push:
     paths:
       - '.github/workflows/screens.yml'
-# Bumping this file re-renders the screens: 3
+# Bumping this file re-renders the screens: 4
 
 permissions:
   contents: write
@@ -51,6 +51,7 @@ jobs:
           script: |
             set -x
             adb install -r app/build/outputs/apk/debug/app-debug.apk
+            adb shell pm grant com.moustafazaalouk.carlauncher android.permission.ACCESS_FINE_LOCATION || true
             adb shell wm size 1024x600
             adb shell wm density 160
             adb shell settings put system accelerometer_rotation 0
@@ -74,17 +75,20 @@ jobs:
             adb exec-out screencap -p > docs/screens/04-map-en.png
             adb shell input keyevent 4
             sleep 2
-            adb shell setprop persist.sys.locale ar-EG
-            adb reboot || true
-            sleep 60
-            adb wait-for-device
-            sleep 45
-            adb shell wm size 1024x600
-            adb shell wm density 160
-            adb shell settings put system accelerometer_rotation 0
-            adb shell settings put system user_rotation 1
+            python3 - <<'PY'
+            xml = """<?xml version='1.0' encoding='utf-8' standalone='yes' ?>
+            <map>
+                <string name="lang">ar</string>
+            </map>
+            """
+            open('launcher.xml', 'w').write(xml)
+            PY
+            adb push launcher.xml /data/local/tmp/launcher.xml
+            adb shell run-as com.moustafazaalouk.carlauncher mkdir -p shared_prefs || true
+            adb shell run-as com.moustafazaalouk.carlauncher cp /data/local/tmp/launcher.xml shared_prefs/launcher.xml
+            adb shell am force-stop com.moustafazaalouk.carlauncher
             adb shell am start -n com.moustafazaalouk.carlauncher/.LauncherActivity
-            sleep 10
+            sleep 12
             adb exec-out screencap -p > docs/screens/05-home-ar.png
             adb shell input tap 44 65
             sleep 6
