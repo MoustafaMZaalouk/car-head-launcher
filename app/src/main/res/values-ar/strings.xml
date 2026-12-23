@@ -4,31 +4,75 @@
     <string name="settings">الإعدادات</string>
     <string name="done">تم</string>
     <string name="language">اللغة</string>
-    <string name="language_system">لغة النظام</string>
+    <string name="language_system">النظام</string>
     <string name="english">English</string>
     <string name="arabic">العربية</string>
     <string name="clock_24h">ساعة ٢٤</string>
+    <string name="theme">الشكل</string>
+    <string name="theme_dark">ليلي</string>
+    <string name="theme_light">نهاري</string>
+    <string name="accent">لون الواجهة</string>
+    <string name="dashboard">السرعة والبوصلة</string>
+    <string name="dashboard_hint">السرعة من الـGPS والاتجاه من البوصلة</string>
     <string name="projection_title">شاشة الهاتف</string>
-    <string name="projection_open">افتح %1$s</string>
     <string name="projection_none">مفيش تطبيق بروجيكشن</string>
     <string name="projection_none_hint">دوس تختار واحد</string>
     <string name="projection_pick">تطبيق البروجيكشن</string>
     <string name="projection_pick_hint">التطبيق اللي بيشغّل CarPlay أو Android Auto على الشاشة دي</string>
     <string name="projection_none_toast">مفيش تطبيق بروجيكشن متثبت على الشاشة</string>
+    <string name="nav_title">الملاحة</string>
+    <string name="nav_hint">بيفتح على موقعك الحالي</string>
+    <string name="nav_none">مفيش تطبيق ملاحة</string>
+    <string name="nav_none_hint">ثبّت جوجل مابس أو ويز</string>
+    <string name="nav_none_toast">مفيش تطبيق ملاحة متثبت على الشاشة</string>
+    <string name="map_title">الخريطة</string>
+    <string name="map_night">ليلي</string>
+    <string name="map_night_on">ليلي ✓</string>
+    <string name="map_download">نزّل المنطقة دي</string>
+    <string name="map_downloading">بينزّل…</string>
+    <string name="map_download_done">المنطقة اتحفظت للاستخدام أوفلاين</string>
+    <string name="map_progress">%1$d%% · تكبير %2$d</string>
+    <string name="map_tiles">المنطقة فيها %1$d بلاطة</string>
+    <string name="map_download_failed">التنزيل وقف: %1$d بلاطة فشلت</string>
+    <string name="map_radius_5">حوالي ٥ كم</string>
+    <string name="map_radius_15">حوالي ١٥ كم</string>
+    <string name="map_radius_30">حوالي ٣٠ كم</string>
+    <string name="map_no_location">من غير إذن الموقع الخريطة مش هتعرف مكانك</string>
     <string name="media_title">الصوت</string>
+    <string name="media_nothing">مفيش حاجة شغالة</string>
+    <string name="media_no_access">الوصول للإشعارات مقفول</string>
+    <string name="media_grant">دوس تسمح بالوصول للإشعارات</string>
+    <string name="media_access">الوصول للإشعارات</string>
+    <string name="media_access_hint">محتاجينه عشان نعرض اسم الأغنية والفنان</string>
+    <string name="media_granted">مسموح</string>
     <string name="play_pause">تشغيل أو إيقاف</string>
     <string name="next_track">التالي</string>
     <string name="prev_track">السابق</string>
-    <string name="vol_up">علّي الصوت</string>
-    <string name="vol_down">وطّي الصوت</string>
     <string name="media_no_response">الشاشة دي مفيهاش تحكم بالكيبورد</string>
     <string name="apps_title">التطبيقات</string>
+    <string name="apps_pin_hint">دوس مطوّل للتثبيت</string>
     <string name="no_apps">مفيش تطبيقات</string>
-    <string name="maps_title">الخرايط</string>
-    <string name="maps_open">افتح %1$s</string>
-    <string name="maps_none">مفيش تطبيق خرايط متثبت</string>
+    <string name="favourites">المثبتة</string>
+    <string name="favourites_empty">دوس مطوّل على أي تطبيق يظهر هنا</string>
+    <string name="pinned">%1$s اتثبت</string>
+    <string name="unpinned">%1$s اتشال</string>
+    <string name="brightness">الإضاءة</string>
+    <string name="volume">الصوت</string>
+    <string name="wifi">واي فاي</string>
+    <string name="bluetooth">بلوتوث</string>
+    <string name="camera">كاميرا</string>
+    <string name="speed">%1$d كم/س</string>
     <string name="set_home">خليها الشاشة الرئيسية</string>
     <string name="set_home_hint">أندرويد هيسألك تختار شاشة رئيسية</string>
     <string name="version">الإصدار %1$s</string>
-    <string name="maps_v2">الخرايط أوفلاين في النسخة الجاية</string>
+    <string-array name="cardinals">
+        <item>ش</item>
+        <item>ش.ق</item>
+        <item>ق</item>
+        <item>ج.ق</item>
+        <item>ج</item>
+        <item>ج.غ</item>
+        <item>غ</item>
+        <item>ش.غ</item>
+    </string-array>
 </resources>
