@@ -8,7 +8,7 @@ on:
   push:
     paths:
       - '.github/workflows/screens.yml'
-# Bumping this file re-renders the screens: 10
+# Bumping this file re-renders the screens: 11
 
 permissions:
   contents: write
@@ -62,10 +62,10 @@ jobs:
             mkdir -p docs/screens
             sleep 4
             echo "== audio file"
-            ffmpeg -y -f lavfi -i "sine=frequency=440:duration=45" -q:a 9 /tmp/demo.mp3 || true
+            python3 -c "import wave,struct,math;w=wave.open('/tmp/demo.wav','w');w.setnchannels(1);w.setsampwidth(2);w.setframerate(44100);w.writeframes(b''.join(struct.pack('<h',int(12000*math.sin(2*math.pi*440*i/44100))) for i in range(44100*20)));w.close()" || true
             adb shell mkdir -p /sdcard/Music || true
-            adb push /tmp/demo.mp3 /sdcard/Music/demo.mp3 || true
-            adb shell am broadcast -a android.intent.action.MEDIA_SCANNER_SCAN_FILE -d file:///sdcard/Music/demo.mp3 || true
+            adb push /tmp/demo.wav /sdcard/Music/demo.wav || true
+            adb shell am broadcast -a android.intent.action.MEDIA_SCANNER_SCAN_FILE -d file:///sdcard/Music/demo.wav || true
             sleep 3
             echo "== music"
             adb shell am start -n com.moustafazaalouk.carlauncher/.MusicActivity || true
