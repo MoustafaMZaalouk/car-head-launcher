@@ -5,6 +5,12 @@ on:
     branches: [ main ]
   workflow_dispatch:
 
+# Only the newest commit on main builds. A change that lands in several commits would
+# otherwise start a build per commit, and the intermediate ones cannot compile yet.
+concurrency:
+  group: build-${{ github.ref }}
+  cancel-in-progress: true
+
 jobs:
   build:
     runs-on: ubuntu-latest
