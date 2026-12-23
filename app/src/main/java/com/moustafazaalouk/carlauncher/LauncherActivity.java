@@ -156,8 +156,10 @@ public class LauncherActivity extends Activity implements SensorEventListener {
         LinearLayout root = Ui.column(this);
         root.setBackgroundColor(theme.bg);
         root.setLayoutDirection(Prefs.isRtl(this) ? View.LAYOUT_DIRECTION_RTL : View.LAYOUT_DIRECTION_LTR);
-        int hPad = Ui.dp(this, 20);
-        root.setPadding(hPad, Ui.dp(this, 12), hPad, Ui.dp(this, 8));
+        int hPad = Ui.dp(this, 24);
+        root.setPadding(hPad, Ui.dp(this, 16), hPad, Ui.dp(this, 8));
+        // Pages are exactly as wide as the pager's viewport, or the right edge clips.
+        pageWidth = getResources().getDisplayMetrics().widthPixels - 2 * hPad;
 
         root.addView(buildHeader());
         root.addView(buildPager(), Ui.fillWeighted(1f));
@@ -204,7 +206,7 @@ public class LauncherActivity extends Activity implements SensorEventListener {
                         startActivity(new Intent(LauncherActivity.this, MapActivity.class));
                     }
                 });
-        int keySize = Ui.dp(this, 48);
+        int keySize = Ui.dp(this, Tokens.KEY);
         header.addView(mapButton, Ui.lp(keySize, keySize));
 
         ImageButton settings = Ui.key(this, R.drawable.ic_settings,
@@ -320,7 +322,7 @@ public class LauncherActivity extends Activity implements SensorEventListener {
             }
         });
         LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(
-                ViewGroup.LayoutParams.MATCH_PARENT, Ui.dp(this, 48));
+                ViewGroup.LayoutParams.MATCH_PARENT, Ui.dp(this, Tokens.CARD_H));
         lp.bottomMargin = Ui.dp(this, 8);
         projectionCard.setLayoutParams(lp);
         return projectionCard;
@@ -340,7 +342,7 @@ public class LauncherActivity extends Activity implements SensorEventListener {
             }
         });
         LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(
-                ViewGroup.LayoutParams.MATCH_PARENT, Ui.dp(this, 48));
+                ViewGroup.LayoutParams.MATCH_PARENT, Ui.dp(this, Tokens.CARD_H));
         lp.bottomMargin = Ui.dp(this, 8);
         navCard.setLayoutParams(lp);
         return navCard;
@@ -355,7 +357,7 @@ public class LauncherActivity extends Activity implements SensorEventListener {
         artView = new ImageView(this);
         artView.setBackground(Ui.card(this, theme.surfaceAlt, 12f));
         artView.setScaleType(ImageView.ScaleType.CENTER_CROP);
-        int artSize = Ui.dp(this, 48);
+        int artSize = Ui.dp(this, Tokens.ART);
         card.addView(artView, Ui.lp(artSize, artSize));
 
         LinearLayout texts = Ui.column(this);
@@ -386,7 +388,7 @@ public class LauncherActivity extends Activity implements SensorEventListener {
         card.addView(texts);
 
         LinearLayout buttons = Ui.row(this);
-        int size = Ui.dp(this, 48);
+        int size = Ui.dp(this, Tokens.KEY);
         buttons.addView(mediaKey(R.drawable.ic_prev, R.string.prev_track,
                 android.view.KeyEvent.KEYCODE_MEDIA_PREVIOUS, size, 0));
         buttons.addView(mediaKey(R.drawable.ic_play, R.string.play_pause,
@@ -664,7 +666,7 @@ public class LauncherActivity extends Activity implements SensorEventListener {
         cell.setPadding(Ui.dp(this, 8), Ui.dp(this, 4), Ui.dp(this, 8), Ui.dp(this, 4));
         ImageView icon = new ImageView(this);
         if (app.icon != null) icon.setImageDrawable(app.icon);
-        int size = Ui.dp(this, 40);
+        int size = Ui.dp(this, Tokens.ICON);
         cell.addView(icon, Ui.lp(size, size));
         TextView label = Ui.text(this, app.label, Tokens.LABEL, theme.text, false);
         label.setMaxLines(1);
@@ -677,7 +679,7 @@ public class LauncherActivity extends Activity implements SensorEventListener {
                 launch(app.packageName);
             }
         });
-        LinearLayout.LayoutParams lp = Ui.lp(Ui.dp(this, 48), ViewGroup.LayoutParams.WRAP_CONTENT);
+        LinearLayout.LayoutParams lp = Ui.lp(Ui.dp(this, 84), ViewGroup.LayoutParams.WRAP_CONTENT);
         lp.setMarginEnd(Ui.dp(this, 4));
         cell.setLayoutParams(lp);
         return cell;
@@ -692,7 +694,7 @@ public class LauncherActivity extends Activity implements SensorEventListener {
         } else {
             iconView.setImageResource(R.drawable.ic_launcher);
         }
-        int iconSize = Ui.dp(this, 48);
+        int iconSize = Ui.dp(this, Tokens.ICON);
         card.addView(iconView, Ui.lp(iconSize, iconSize));
 
         LinearLayout texts = Ui.column(this);
