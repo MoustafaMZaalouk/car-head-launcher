@@ -64,6 +64,24 @@
     <string name="speed">%1$d كم/س</string>
     <string name="set_home">خليها الشاشة الرئيسية</string>
     <string name="set_home_hint">أندرويد هيسألك تختار شاشة رئيسية</string>
+    <string name="music_title">الموسيقى</string>
+    <string name="music_open">افتح المشغل</string>
+    <string name="layout">شكل الرئيسية</string>
+    <string name="layout_cards">كروت</string>
+    <string name="layout_tiles">مربعات</string>
+    <string name="layout_focus">مركّز</string>
+    <string name="music_nothing">مفيش حاجة شغالة</string>
+    <string name="music_empty">مفيش أغاني على الشاشة</string>
+    <string name="music_empty_hint">انقل ملفات صوت على الشاشة وافتح تاني</string>
+    <string name="music_unknown_artist">فنان غير معروف</string>
+    <string name="bt_missing">الشاشة دي مفيهاش بلوتوث</string>
+    <string name="bt_on">البلوتوث شغال</string>
+    <string name="bt_off">البلوتوث مقفول</string>
+    <string name="bt_turn_on">شغّل البلوتوث</string>
+    <string name="bt_none">مفيش أجهزة متزاوجة</string>
+    <string name="bt_connect">اتصل</string>
+    <string name="bt_connecting">بطلب من الشاشة تتصل…</string>
+    <string name="bt_settings">افتح إعدادات البلوتوث</string>
     <string name="version">الإصدار %1$s</string>
     <string-array name="cardinals">
         <item>ش</item>
