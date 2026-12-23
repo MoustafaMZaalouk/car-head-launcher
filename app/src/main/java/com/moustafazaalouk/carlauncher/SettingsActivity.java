@@ -36,9 +36,26 @@ public class SettingsActivity extends Activity {
         Ui.theme(theme);
         res = Prefs.resources(this);
         setContentView(buildRoot());
+        hideSystemUi();
         if (getIntent() != null && getIntent().getBooleanExtra(EXTRA_PICK_PROJECTION, false)) {
             showProjectionPicker();
         }
+    }
+
+    @Override
+    protected void onResume() {
+        super.onResume();
+        hideSystemUi();
+    }
+
+    private void hideSystemUi() {
+        getWindow().getDecorView().setSystemUiVisibility(
+                View.SYSTEM_UI_FLAG_LAYOUT_STABLE
+                        | View.SYSTEM_UI_FLAG_LAYOUT_HIDE_NAVIGATION
+                        | View.SYSTEM_UI_FLAG_LAYOUT_FULLSCREEN
+                        | View.SYSTEM_UI_FLAG_HIDE_NAVIGATION
+                        | View.SYSTEM_UI_FLAG_FULLSCREEN
+                        | View.SYSTEM_UI_FLAG_IMMERSIVE_STICKY);
     }
 
     private View buildRoot() {
