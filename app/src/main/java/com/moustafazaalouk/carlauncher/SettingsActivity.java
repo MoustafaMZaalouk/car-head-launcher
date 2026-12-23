@@ -10,6 +10,7 @@ import android.os.Bundle;
 import android.view.Gravity;
 import android.view.View;
 import android.view.ViewGroup;
+import android.widget.CompoundButton;
 import android.widget.LinearLayout;
 import android.widget.ScrollView;
 import android.widget.Switch;
@@ -19,18 +20,19 @@ import android.widget.Toast;
 import java.util.ArrayList;
 import java.util.List;
 
-/** Everything the launcher can be told: language, clock, projection app, default home. */
+/** Everything the launcher can be told. Every control writes a preference and rebuilds the screen. */
 public class SettingsActivity extends Activity {
 
     public static final String EXTRA_PICK_PROJECTION = "pick_projection";
 
+    private Theme theme;
     private Resources res;
     private LinearLayout content;
-    private LinearLayout languageRow;
 
     @Override
     protected void onCreate(Bundle saved) {
         super.onCreate(saved);
+        theme = Theme.of(this);
         res = Prefs.resources(this);
         setContentView(buildRoot());
         if (getIntent() != null && getIntent().getBooleanExtra(EXTRA_PICK_PROJECTION, false)) {
@@ -40,27 +42,29 @@ public class SettingsActivity extends Activity {
 
     private View buildRoot() {
         ScrollView scroll = new ScrollView(this);
-        scroll.setBackgroundColor(res.getColor(R.color.bg));
+        scroll.setBackgroundColor(theme.bg);
         scroll.setLayoutDirection(Prefs.isRtl(this) ? View.LAYOUT_DIRECTION_RTL : View.LAYOUT_DIRECTION_LTR);
 
         content = Ui.column(this);
         int pad = Ui.dp(this, 24);
-        content.setPadding(pad, Ui.dp(this, 20), pad, Ui.dp(this, 24));
+        content.setPadding(pad, Ui.dp(this, 16), pad, Ui.dp(this, 24));
         scroll.addView(content, new ScrollView.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
 
         content.addView(buildTitle());
         content.addView(buildLanguageCard());
-        content.addView(buildClockCard());
+        content.addView(buildAppearanceCard());
+        content.addView(buildTogglesCard());
+        content.addView(buildMediaCard());
         content.addView(buildProjectionCard());
         content.addView(buildHomeCard());
 
-        TextView version = Ui.text(this, res.getString(R.string.version, versionName()), 13f,
-                res.getColor(R.color.text_muted), false);
+        TextView version = Ui.text(this, res.getString(R.string.version, versionName()), 12f,
+                theme.muted, false);
         version.setGravity(Gravity.CENTER_HORIZONTAL);
         LinearLayout.LayoutParams versionLp = new LinearLayout.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
-        versionLp.topMargin = Ui.dp(this, 18);
+        versionLp.topMargin = Ui.dp(this, 16);
         content.addView(version, versionLp);
         return scroll;
     }
@@ -69,21 +73,18 @@ public class SettingsActivity extends Activity {
         try {
             return getPackageManager().getPackageInfo(getPackageName(), 0).versionName;
         } catch (Exception e) {
-            return "0.1.0";
+            return "0.2.0";
         }
     }
 
     private View buildTitle() {
         LinearLayout row = Ui.row(this);
-        TextView title = Ui.text(this, res.getString(R.string.settings), 34f,
-                res.getColor(R.color.text), true);
-        row.addView(title, Ui.weighted(ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
-
-        TextView done = Ui.text(this, res.getString(R.string.done), 17f,
-                res.getColor(R.color.bg), false);
+        row.addView(Ui.text(this, res.getString(R.string.settings), 32f, theme.text, true),
+                Ui.weighted(ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
+        TextView done = Ui.text(this, res.getString(R.string.done), 16f, theme.bg, false);
         done.setGravity(Gravity.CENTER);
-        done.setBackground(Ui.card(this, res.getColor(R.color.accent), 16f));
-        done.setPadding(Ui.dp(this, 22), Ui.dp(this, 10), Ui.dp(this, 22), Ui.dp(this, 10));
+        done.setBackground(Ui.card(this, theme.accent, 14f));
+        done.setPadding(Ui.dp(this, 20), Ui.dp(this, 9), Ui.dp(this, 20), Ui.dp(this, 9));
         done.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View v) {
@@ -91,116 +92,214 @@ public class SettingsActivity extends Activity {
             }
         });
         row.addView(done);
-
         LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
-        lp.bottomMargin = Ui.dp(this, 20);
+        lp.bottomMargin = Ui.dp(this, 16);
         row.setLayoutParams(lp);
         return row;
     }
 
-    private LinearLayout card() {
+    private LinearLayout card(int labelRes) {
         LinearLayout card = Ui.column(this);
-        card.setBackground(Ui.card(this, res.getColor(R.color.surface), 22f));
-        int p = Ui.dp(this, 20);
+        card.setBackground(Ui.card(this, theme.surface, 18f));
+        int p = Ui.dp(this, 16);
         card.setPadding(p, p, p, p);
         LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
-        lp.bottomMargin = Ui.dp(this, 14);
+        lp.bottomMargin = Ui.dp(this, 10);
         card.setLayoutParams(lp);
+        if (labelRes != 0) {
+            card.addView(Ui.label(this, res.getString(labelRes), 11f, theme.muted));
+        }
         return card;
+    }
+
+    private LinearLayout segmentedRow() {
+        LinearLayout row = Ui.row(this);
+        LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+        lp.topMargin = Ui.dp(this, 10);
+        row.setLayoutParams(lp);
+        return row;
+    }
+
+    private TextView option(String text, boolean selected, View.OnClickListener listener) {
+        TextView t = Ui.text(this, text, 15f, selected ? theme.accent : theme.muted, false);
+        t.setGravity(Gravity.CENTER);
+        t.setBackground(Ui.card(this, selected ? theme.accentDim : theme.surfaceAlt, 12f));
+        t.setPadding(Ui.dp(this, 10), Ui.dp(this, 12), Ui.dp(this, 10), Ui.dp(this, 12));
+        t.setOnClickListener(listener);
+        return t;
     }
 
     private View buildLanguageCard() {
-        LinearLayout card = card();
-        card.addView(Ui.label(this, res.getString(R.string.language), 13f,
-                res.getColor(R.color.text_muted)));
-
-        languageRow = Ui.row(this);
-        LinearLayout.LayoutParams rowLp = new LinearLayout.LayoutParams(
-                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
-        rowLp.topMargin = Ui.dp(this, 14);
-        card.addView(languageRow, rowLp);
-
-        addLanguageOption("", res.getString(R.string.language_system));
-        addLanguageOption("ar", res.getString(R.string.arabic));
-        addLanguageOption("en", res.getString(R.string.english));
-        refreshLanguageRow();
-        return card;
-    }
-
-    private void addLanguageOption(final String code, String text) {
-        final TextView option = Ui.text(this, text, 17f, res.getColor(R.color.text), false);
-        option.setGravity(Gravity.CENTER);
-        option.setPadding(Ui.dp(this, 14), Ui.dp(this, 14), Ui.dp(this, 14), Ui.dp(this, 14));
-        option.setTag(code);
-        option.setOnClickListener(new View.OnClickListener() {
-            @Override
-            public void onClick(View v) {
-                Prefs.setLanguage(SettingsActivity.this, code);
-                recreate();
-            }
-        });
-        LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(0,
-                ViewGroup.LayoutParams.WRAP_CONTENT, 1f);
-        lp.setMarginEnd(Ui.dp(this, 8));
-        languageRow.addView(option, lp);
-    }
-
-    private void refreshLanguageRow() {
-        if (languageRow == null) return;
+        LinearLayout card = card(R.string.language);
+        LinearLayout row = segmentedRow();
         String current = Prefs.language(this);
-        for (int i = 0; i < languageRow.getChildCount(); i++) {
-            TextView option = (TextView) languageRow.getChildAt(i);
-            Object tag = option.getTag();
-            boolean selected = tag != null && tag.toString().equals(current);
-            if (selected) {
-                option.setBackground(Ui.card(this, res.getColor(R.color.accent_dim), 16f));
-                option.setTextColor(res.getColor(R.color.accent));
-            } else {
-                option.setBackground(Ui.card(this, res.getColor(R.color.surface_pressed), 16f));
-                option.setTextColor(res.getColor(R.color.text_muted));
-            }
-        }
-    }
-
-    private View buildClockCard() {
-        LinearLayout card = card();
-        LinearLayout row = Ui.row(this);
-        TextView label = Ui.text(this, res.getString(R.string.clock_24h), 18f,
-                res.getColor(R.color.text), false);
-        row.addView(label, Ui.weighted(ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
-
-        Switch toggle = new Switch(this);
-        toggle.setChecked(Prefs.clock24(this));
-        toggle.setOnCheckedChangeListener(new android.widget.CompoundButton.OnCheckedChangeListener() {
-            @Override
-            public void onCheckedChanged(android.widget.CompoundButton buttonView, boolean isChecked) {
-                Prefs.setClock24(SettingsActivity.this, isChecked);
-            }
-        });
-        row.addView(toggle);
+        row.addView(option(res.getString(R.string.language_system), current.isEmpty(),
+                new View.OnClickListener() {
+                    @Override
+                    public void onClick(View v) {
+                        Prefs.setLanguage(SettingsActivity.this, "");
+                        recreate();
+                    }
+                }), weight());
+        row.addView(option(res.getString(R.string.arabic), "ar".equals(current),
+                new View.OnClickListener() {
+                    @Override
+                    public void onClick(View v) {
+                        Prefs.setLanguage(SettingsActivity.this, "ar");
+                        recreate();
+                    }
+                }), weight());
+        row.addView(option(res.getString(R.string.english), "en".equals(current),
+                new View.OnClickListener() {
+                    @Override
+                    public void onClick(View v) {
+                        Prefs.setLanguage(SettingsActivity.this, "en");
+                        recreate();
+                    }
+                }), weight());
         card.addView(row);
         return card;
     }
 
-    private View buildProjectionCard() {
-        LinearLayout card = card();
-        card.addView(Ui.label(this, res.getString(R.string.projection_pick), 13f,
-                res.getColor(R.color.text_muted)));
+    private LinearLayout.LayoutParams weight() {
+        LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(0,
+                ViewGroup.LayoutParams.WRAP_CONTENT, 1f);
+        lp.setMarginEnd(Ui.dp(this, 6));
+        return lp;
+    }
 
+    private View buildAppearanceCard() {
+        LinearLayout card = card(R.string.theme);
+        LinearLayout row = segmentedRow();
+        row.addView(option(res.getString(R.string.theme_dark), Prefs.darkTheme(this),
+                new View.OnClickListener() {
+                    @Override
+                    public void onClick(View v) {
+                        Prefs.setDarkTheme(SettingsActivity.this, true);
+                        recreate();
+                    }
+                }), weight());
+        row.addView(option(res.getString(R.string.theme_light), !Prefs.darkTheme(this),
+                new View.OnClickListener() {
+                    @Override
+                    public void onClick(View v) {
+                        Prefs.setDarkTheme(SettingsActivity.this, false);
+                        recreate();
+                    }
+                }), weight());
+        card.addView(row);
+
+        card.addView(Ui.label(this, res.getString(R.string.accent), 11f, theme.muted));
+        LinearLayout swatches = Ui.row(this);
+        LinearLayout.LayoutParams swatchLp = new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+        swatchLp.topMargin = Ui.dp(this, 8);
+        swatches.setLayoutParams(swatchLp);
+        int current = Prefs.accent(this);
+        for (int i = 0; i < Theme.accentCount(); i++) {
+            final int index = i;
+            View dot = new View(this);
+            dot.setBackground(Ui.card(this, Theme.accentAt(i), 20f));
+            dot.setOnClickListener(new View.OnClickListener() {
+                @Override
+                public void onClick(View v) {
+                    Prefs.setAccent(SettingsActivity.this, index);
+                    recreate();
+                }
+            });
+            LinearLayout.LayoutParams dotLp = Ui.lp(Ui.dp(this, 34), Ui.dp(this, 34));
+            dotLp.setMarginEnd(Ui.dp(this, 10));
+            if (i == current) {
+                dot.setAlpha(1f);
+                dot.setScaleX(1.15f);
+                dot.setScaleY(1.15f);
+            } else {
+                dot.setAlpha(0.55f);
+            }
+            swatches.addView(dot, dotLp);
+        }
+        card.addView(swatches);
+        return card;
+    }
+
+    private View buildTogglesCard() {
+        LinearLayout card = card(0);
+        card.addView(switchRow(R.string.clock_24h, Prefs.clock24(this),
+                new CompoundButton.OnCheckedChangeListener() {
+                    @Override
+                    public void onCheckedChanged(CompoundButton buttonView, boolean isChecked) {
+                        Prefs.setClock24(SettingsActivity.this, isChecked);
+                    }
+                }));
+        card.addView(switchRow(R.string.dashboard, Prefs.dashboard(this),
+                new CompoundButton.OnCheckedChangeListener() {
+                    @Override
+                    public void onCheckedChanged(CompoundButton buttonView, boolean isChecked) {
+                        Prefs.setDashboard(SettingsActivity.this, isChecked);
+                    }
+                }));
+        card.addView(Ui.text(this, res.getString(R.string.dashboard_hint), 12f, theme.muted, false));
+        return card;
+    }
+
+    private View switchRow(int labelRes, boolean checked,
+                           CompoundButton.OnCheckedChangeListener listener) {
+        LinearLayout row = Ui.row(this);
+        row.addView(Ui.text(this, res.getString(labelRes), 16f, theme.text, false),
+                Ui.weighted(ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
+        Switch toggle = new Switch(this);
+        toggle.setChecked(checked);
+        toggle.setOnCheckedChangeListener(listener);
+        row.addView(toggle);
+        LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+        lp.bottomMargin = Ui.dp(this, 6);
+        row.setLayoutParams(lp);
+        return row;
+    }
+
+    private View buildMediaCard() {
+        LinearLayout card = card(R.string.media_access);
+        boolean granted = Media.hasAccess(this);
+        TextView value = Ui.text(this,
+                res.getString(granted ? R.string.media_granted : R.string.media_access_hint),
+                15f, granted ? theme.accent : theme.text, false);
+        LinearLayout.LayoutParams valueLp = new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+        valueLp.topMargin = Ui.dp(this, 8);
+        card.addView(value, valueLp);
+        card.setClickable(true);
+        card.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                try {
+                    startActivity(Media.accessSettingsIntent());
+                } catch (Exception e) {
+                    Toast.makeText(SettingsActivity.this, R.string.media_access,
+                            Toast.LENGTH_LONG).show();
+                }
+            }
+        });
+        return card;
+    }
+
+    private View buildProjectionCard() {
+        LinearLayout card = card(R.string.projection_pick);
         PackageManager pm = getPackageManager();
         String pkg = Projection.resolvePackage(this, pm,
                 AppEntry.load(this, pm, Prefs.locale(this)));
         String name = pkg == null ? res.getString(R.string.projection_none)
                 : AppEntry.labelOf(pm, pkg);
-        TextView value = Ui.text(this, name, 22f, res.getColor(R.color.text), false);
+        TextView value = Ui.text(this, name, 18f, theme.text, false);
         LinearLayout.LayoutParams valueLp = new LinearLayout.LayoutParams(
                 ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);
         valueLp.topMargin = Ui.dp(this, 8);
         card.addView(value, valueLp);
-        card.addView(Ui.text(this, res.getString(R.string.projection_pick_hint), 14f,
-                res.getColor(R.color.text_muted), false));
+        card.addView(Ui.text(this, res.getString(R.string.projection_pick_hint), 12f,
+                theme.muted, false));
         card.setClickable(true);
         card.setOnClickListener(new View.OnClickListener() {
             @Override
@@ -221,7 +320,6 @@ public class SettingsActivity extends Activity {
         for (AppEntry app : all) {
             if (!ordered.contains(app)) ordered.add(app);
         }
-
         final String[] labels = new String[ordered.size() + 1];
         labels[0] = res.getString(R.string.language_system);
         for (int i = 0; i < ordered.size(); i++) {
@@ -246,14 +344,12 @@ public class SettingsActivity extends Activity {
     }
 
     private View buildHomeCard() {
-        LinearLayout card = card();
-        card.addView(Ui.text(this, res.getString(R.string.set_home), 18f,
-                res.getColor(R.color.text), false));
-        TextView hint = Ui.text(this, res.getString(R.string.set_home_hint), 14f,
-                res.getColor(R.color.text_muted), false);
+        LinearLayout card = card(0);
+        card.addView(Ui.text(this, res.getString(R.string.set_home), 16f, theme.text, false));
+        TextView hint = Ui.text(this, res.getString(R.string.set_home_hint), 12f, theme.muted, false);
         LinearLayout.LayoutParams hintLp = new LinearLayout.LayoutParams(
                 ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);
-        hintLp.topMargin = Ui.dp(this, 6);
+        hintLp.topMargin = Ui.dp(this, 4);
         card.addView(hint, hintLp);
         card.setClickable(true);
         card.setOnClickListener(new View.OnClickListener() {
