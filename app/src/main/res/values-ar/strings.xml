@@ -7,7 +7,7 @@
     <string name="language_system">النظام</string>
     <string name="english">English</string>
     <string name="arabic">العربية</string>
-    <string name="clock_24h">ساعة ٢٤</string>
+    <string name="clock_24h">ساعة 24</string>
     <string name="theme">الشكل</string>
     <string name="theme_dark">ليلي</string>
     <string name="theme_light">نهاري</string>
@@ -34,9 +34,9 @@
     <string name="map_progress">%1$d%% · تكبير %2$d</string>
     <string name="map_tiles">المنطقة فيها %1$d بلاطة</string>
     <string name="map_download_failed">التنزيل وقف: %1$d بلاطة فشلت</string>
-    <string name="map_radius_5">حوالي ٥ كم</string>
-    <string name="map_radius_15">حوالي ١٥ كم</string>
-    <string name="map_radius_30">حوالي ٣٠ كم</string>
+    <string name="map_radius_5">حوالي 5 كم</string>
+    <string name="map_radius_15">حوالي 15 كم</string>
+    <string name="map_radius_30">حوالي 30 كم</string>
     <string name="map_no_location">من غير إذن الموقع الخريطة مش هتعرف مكانك</string>
     <string name="media_title">الصوت</string>
     <string name="media_nothing">مفيش حاجة شغالة</string>
