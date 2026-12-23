@@ -807,8 +807,8 @@ public class LauncherActivity extends Activity implements SensorEventListener {
         if (headingView != null) {
             String[] cardinals = res.getStringArray(R.array.cardinals);
             int index = Math.round(heading / 45f) % 8;
-            int degrees = Math.round(heading) % 360;
-            headingView.setText(cardinals[index] + " " + degrees + "\u00B0");
+            int bearing = Math.round(heading) % 360;
+            headingView.setText(cardinals[index] + " " + bearing + "\u00B0");
         }
     }
 
