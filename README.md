@@ -9,6 +9,8 @@ RAM on an older Android build. Arabic and English are both first-class.
   receivers, no analytics.
 * Licence: MIT for this code; Apache-2.0 and ISC for the two dependencies (see Licence)
 
+![Focus layout: one large clock and a dock of round buttons](docs/screens/08-home-focus-en.png)
+
 ## Design system
 
 The screens are built from one token file (`Tokens.java`), not from ad-hoc numbers:
@@ -31,10 +33,17 @@ The screens are built from one token file (`Tokens.java`), not from ad-hoc numbe
 
 ## Screenshots
 
-`docs/screens/` holds real captures of the app running on an Android 30 emulator at
-1024x600, produced by `.github/workflows/screens.yml` — home and apps in English, settings
-and the map, then the same two screens in Arabic. They are screenshots of the built APK,
-not mockups.
+Real captures of the built APK on an Android 30 emulator at 1024x600, produced by
+`.github/workflows/screens.yml` — not mockups. The three home layouts, then Arabic and the
+other screens:
+
+| Cards | Tiles | Focus |
+| --- | --- | --- |
+| ![Cards layout, English](docs/screens/01-home-en.png) | ![Tiles layout, English](docs/screens/07-home-tiles-en.png) | ![Focus layout, English](docs/screens/08-home-focus-en.png) |
+
+| Cards, Arabic (RTL) | Apps grid | Map |
+| --- | --- | --- |
+| ![Cards layout, Arabic](docs/screens/05-home-ar.png) | ![Apps grid](docs/screens/02-apps-en.png) | ![Map screen](docs/screens/04-map-en.png) |
 
 ## What works
 
